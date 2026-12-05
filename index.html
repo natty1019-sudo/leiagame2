@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leia 數字陀螺對決</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="數字陀螺">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c1a3a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱血、帥氣，但給一年級的孩子：清楚、大字、全注音
+   IDEA: 數學答對＝陀螺撞擊，旋轉力打到 0 就贏
+   PICTURE: 俯視的原創戰鬥陀螺、圓形競技場、撞擊火花
+   COLOUR and TYPE: 夜空深藍底、橘黃能量色、白卡片粗黑線；楷體（配合課本）＋ Fredoka 數字
+   LAYOUT: 頂列＋關卡路線卡；對戰時上方競技場、下方題目 */
+:root{--k:#2b2540;--bg:#1c1a3a;--bg2:#2c2a5c;--y:#ffd43b;--o:#ff922b;--r:#ff6b6b;--b:#4dabf7;--g:#51cf66;--card:#fffdf7;--sh:#0b0a1f}
+*{box-sizing:border-box}
+body{margin:0;font:19px/1.5 "LXGW WenKai TC","BiauKai","標楷體",sans-serif;color:var(--k);background:radial-gradient(circle at 50% -10%,#3b3a7a,var(--bg) 60%) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#14122cdd;backdrop-filter:blur(6px);border-bottom:3px solid var(--o);color:#fff;flex-wrap:wrap}
+#top:empty{display:none}
+.me{display:flex;align-items:center;gap:6px;font-weight:700}.top.mini{width:40px;height:40px}
+.coins{background:#fff;color:var(--k);border-radius:999px;padding:2px 12px;font-family:Fredoka,sans-serif;font-weight:700;display:flex;align-items:center;gap:4px}
+.coin{width:1.1em;height:1.1em;vertical-align:-.2em}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.nav button{background:#ffffff14;border:2px solid #ffffff55;color:#fff;border-radius:999px;padding:4px 12px;font-weight:700}.nav button.on{background:var(--y);color:var(--k);border-color:var(--y)}
+#app{max-width:960px;margin:0 auto;padding:14px 14px 60px}
+h1{color:#fff;font-size:clamp(30px,6vw,44px);margin:8px 0;text-shadow:0 3px 0 var(--sh)}
+.sub{color:#dcd9ff;margin:4px 0 12px}
+h2.st{color:var(--y);margin:22px 0 8px}
+.go{background:var(--y);border:3px solid var(--k);border-radius:18px;padding:10px 18px;font-weight:700;box-shadow:0 5px 0 var(--sh);color:var(--k)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sh)}.go.w{background:#fff}.go.b{background:#a5d8ff}.go:disabled{opacity:.45;box-shadow:none}
+.go.big{font-size:24px;padding:12px 28px;margin-top:14px}.go.huge{font-size:clamp(30px,7vw,44px);padding:12px 44px;background:linear-gradient(#ffe066,#ff922b);border-radius:24px}
+.go.sm{padding:4px 12px;font-size:16px;border-width:2px;box-shadow:0 3px 0 var(--sh)}
+.go small{display:block;font-size:14px;font-weight:400}
+/* 陀螺旋轉 */
+.spin .spinme{animation:sp .45s linear infinite;transform-origin:0 0}.spin.slow .spinme{animation-duration:1.4s}
+@keyframes sp{to{transform:rotate(360deg)}}
+.top.big{width:min(220px,46vw);height:auto}
+/* 建立 */
+.create{background:var(--card);border:3px solid var(--k);border-radius:24px;padding:16px 18px;box-shadow:0 6px 0 var(--sh)}.create h1{color:var(--k);text-shadow:none}.create .sub{color:#5c5470}
+.cpv{display:flex;justify-content:center}.cpv .top{animation:none}
+.row{margin:12px 0}.rl{font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:2.5px solid var(--k);background:#fff;border-radius:999px;padding:4px 14px;font-weight:700}.chip.on{background:var(--y)}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--k)}.sw.on{outline:4px solid var(--o);outline-offset:2px}
+#nm,#nm2,#bkin{font:inherit;font-size:22px;padding:8px 12px;border:3px solid var(--k);border-radius:14px;width:min(100%,320px)}
+/* 對戰之路 */
+.hero{display:flex;gap:14px;align-items:center}.hero .top{width:min(150px,32vw)}
+.road{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:10px}
+.foe{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:3px solid var(--k);border-radius:20px;padding:10px;box-shadow:0 6px 0 var(--sh)}
+.foe .fv{width:86px;flex:none}.foe .fv svg{width:86px;height:86px}
+.foe.lock{background:#cfcde0;opacity:.75}.foe.lock .fv{filter:grayscale(1) brightness(.6)}
+.foe.boss{background:linear-gradient(135deg,#fff,#e5dbff);grid-column:1/-1}
+.ft small{display:block;color:#6b6385;font-size:15px}.ft b{font-size:22px}.ft em{display:block;font-style:normal;font-size:14px;color:#7a6f96}
+.wins{display:flex;gap:6px;margin-top:4px}.wins i{font-style:normal;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--k);display:grid;place-items:center;font-weight:700;background:#f1f3f5;font-size:15px}.wins i.on{background:var(--o);color:#fff}
+/* 彈出 */
+.ov{position:fixed;inset:0;background:#0b0a1fcc;display:grid;place-items:center;z-index:20;padding:16px;overflow-y:auto}
+.box{background:var(--card);border:3px solid var(--k);border-radius:24px;padding:18px;max-width:520px;width:100%;text-align:center;box-shadow:0 8px 0 var(--sh);max-height:calc(100dvh - 32px);overflow-y:auto}
+.box h2{margin:4px 0}.pfoe svg{width:130px;height:130px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.btns.col{flex-direction:column}
+.winbig{font-family:Fredoka,"LXGW WenKai TC",sans-serif;font-size:56px;font-weight:700;color:var(--o);text-shadow:0 4px 0 var(--k);animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
+.reward{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff3bf;border:2.5px solid var(--k);border-radius:16px;padding:8px;margin:8px 0}.reward .pi svg,.reward .badge{width:56px;height:56px}.reward small{display:block;color:#6b6385}
+/* 對戰 */
+.bh{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:8px}.back{background:#fff;color:var(--k);border:2.5px solid var(--k);border-radius:999px;padding:4px 12px;font-weight:700}
+.arena{position:relative;background:radial-gradient(ellipse at 50% 55%,#5c5bb0,#2c2a5c 62%,#1c1a3a 63%);border:4px solid var(--o);border-radius:28px;height:clamp(230px,44vw,320px);overflow:hidden;box-shadow:0 6px 0 var(--sh)}
+.stadium{position:absolute;inset:0}
+.stadium::before{content:"";position:absolute;left:8%;right:8%;top:16%;bottom:6%;border-radius:50%;border:4px dashed #ffffff30}
+.pl,.op{position:absolute;top:34%;width:clamp(110px,22vw,150px)}.pl{left:16%;animation:orbitL 2.6s ease-in-out infinite}.op{right:16%;animation:orbitR 2.6s ease-in-out infinite}
+.pl svg,.op svg{width:100%;height:auto;filter:drop-shadow(0 6px 4px #0006)}
+@keyframes orbitL{50%{transform:translate(12px,14px)}}@keyframes orbitR{50%{transform:translate(-12px,-12px)}}
+.pl.dash{animation:dash .5s ease-in}@keyframes dash{50%{transform:translateX(min(26vw,250px)) scale(1.1)}}
+.op.hurt{animation:hurt .5s}@keyframes hurt{20%,60%{transform:translateX(18px) rotate(14deg)}40%,80%{transform:translateX(-8px) rotate(-8deg)}}
+.pl.wob{animation:wob .5s}@keyframes wob{25%{transform:rotate(-10deg) translateX(-6px)}75%{transform:rotate(8deg) translateX(4px)}}
+.op.down{animation:down 1s forwards}@keyframes down{to{transform:translate(30px,40px) rotate(70deg) scale(.85);opacity:.6}}
+.op.down .spinme{animation-duration:3s;animation-iteration-count:1}
+.spark{position:absolute;left:58%;top:42%;width:80px;height:80px;background:radial-gradient(circle,#fff 0 12%,#ffe066 13% 30%,transparent 31%),conic-gradient(from 0deg,#ffd43b 0 6%,transparent 6% 14%,#ff922b 14% 20%,transparent 20% 30%,#ffd43b 30% 36%,transparent 36% 48%,#ff922b 48% 54%,transparent 54% 66%,#ffd43b 66% 72%,transparent 72% 84%,#ff922b 84% 90%,transparent 90%);border-radius:50%;animation:spk .6s forwards}
+@keyframes spk{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hpb{position:absolute;top:8px;background:#fff;border:2.5px solid var(--k);border-radius:14px;padding:4px 10px;font-size:15px;z-index:2;min-width:120px}.hpb.me{left:10px}.hpb.foe{right:10px;text-align:right}
+.hpb b{display:block;font-size:16px}.bar{width:130px;max-width:100%;margin-left:auto;height:12px;border:2px solid var(--k);border-radius:99px;background:#eee;overflow:hidden;margin:2px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd43b);transition:width .4s}
+.fx{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#fff;border:3px solid var(--k);border-radius:16px;padding:4px 16px;font-weight:700;font-size:24px;z-index:3;animation:rise 1.3s forwards;white-space:nowrap;color:var(--o)}
+.fx.soft{color:var(--k);font-size:18px}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}to{opacity:0;transform:translate(-50%,-30px)}}
+.launch{background:var(--card);border:3px solid var(--k);border-radius:22px;margin-top:12px;padding:14px;text-align:center;box-shadow:0 6px 0 var(--sh)}.launch .big{font-weight:700;font-size:20px}
+.pw{height:26px;border:3px solid var(--k);border-radius:99px;background:#eee;overflow:hidden;margin:10px auto 16px;max-width:460px;position:relative}.pw i{display:block;height:100%;background:linear-gradient(90deg,#51cf66,#ffd43b 60%,#ff6b6b)}.pw::after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;border-left:3px dashed var(--k)}
+.q{background:var(--card);border:3px solid var(--k);border-radius:22px;margin-top:12px;padding:14px 16px;box-shadow:0 6px 0 var(--sh)}
+.qp{font-weight:700;font-size:clamp(22px,4.4vw,28px);text-align:center;line-height:1.7}.qp.big{font-family:Fredoka,"LXGW WenKai TC",sans-serif;font-size:clamp(36px,8vw,52px)}
+.qpic{display:flex;justify-content:center;margin:6px 0}.qpic svg{max-width:100%;width:min(460px,100%);height:auto;max-height:200px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:12px}
+.opt{background:#fff;border:3px solid var(--k);border-radius:18px;padding:10px;font-weight:700;font-size:24px;box-shadow:0 5px 0 #c9c3dd;min-height:70px}
+.opts.num .opt{font-family:Fredoka,"LXGW WenKai TC",sans-serif;font-size:clamp(30px,7vw,40px)}
+.opt.long{font-size:20px}
+.opts.lst{grid-template-columns:1fr}.opts.lst .opt{min-height:56px}
+.opts.pic .opt svg{width:100%;height:auto;max-height:110px}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #c9c3dd}.opt.ok{background:#d3f9d8}.opt.no{background:#ffe3e3;opacity:.6}
+.redo{background:#fff3bf;border:2.5px dashed var(--o);border-radius:999px;padding:2px 12px;text-align:center;font-weight:700;margin-bottom:6px}
+/* 工坊 */
+.work{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.wpv{background:var(--card);border:3px solid var(--k);border-radius:22px;padding:14px;text-align:center;box-shadow:0 6px 0 var(--sh);position:sticky;top:80px}.wpv b{display:block;font-size:22px}.wpv small{color:#6b6385}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.tabs button{background:#fff;border:2.5px solid var(--k);border-radius:999px;padding:4px 14px;font-weight:700}.tabs button.on{background:var(--y)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.part{background:var(--card);border:3px solid var(--k);border-radius:18px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.part.on{background:#fff3bf}.part.locked{background:#d8d5e8}
+.part .pi svg{width:84px;height:84px}.part small{font-size:13px;color:#6b6385;line-height:1.4}.tag{background:var(--o);color:#fff;border-radius:999px;padding:0 10px;font-size:14px;font-weight:700}
+.pi.q{width:84px;height:84px;border-radius:50%;background:#bdb8d6;display:grid;place-items:center;font-size:40px;color:#fff;font-weight:700;margin:auto}
+.work .row,.work .rl{color:#fff}
+/* 圖鑑 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.dx{background:var(--card);border:3px solid var(--k);border-radius:18px;padding:8px;text-align:center}.dx svg{width:90px;height:90px}.dx b{display:block}.dx small{color:#6b6385;font-size:13px}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.md{background:var(--card);border:3px solid var(--k);border-radius:18px;padding:8px;text-align:center;opacity:.6}.md.on{opacity:1}.md .badge{width:60px;height:60px}.md b{display:block;font-size:15px}
+.parent{margin-top:26px;background:#fff;border:3px solid var(--k);border-radius:18px;padding:10px 16px;font:16px/1.6 "Noto Sans TC",sans-serif}.parent summary{font-weight:700;cursor:pointer}.parent button{border:2px solid var(--k);background:#fff3bf;border-radius:12px;padding:4px 12px;margin:4px 4px 4px 0}
+.parent textarea{width:100%;height:70px;font-size:12px}
+/* 注音（直排在字右側） */
+.zc{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .03em}
+.zc .bp{display:inline-flex;flex-direction:row;align-items:stretch;font-size:.34em;line-height:1.02;margin-left:.08em;font-weight:700}
+.bp i{font-style:normal;display:block}.bp .sy{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bp .tn{font-weight:700;font-size:.95em;line-height:1;align-self:flex-end;margin:0 0 .3em .02em}.bp .lt{line-height:.6}
+.sub .zc .bp,.go small .zc .bp,.ft small .zc .bp,.ft em .zc .bp,.part small .zc .bp,.dx small .zc .bp,.wpv small .zc .bp,.hpb .zc .bp,.fx.soft .zc .bp,.redo .zc .bp,.reward small .zc .bp{font-size:.5em}
+.nav .zc .bp,.chip .zc .bp,.tabs .zc .bp,.go .zc .bp,.back .zc .bp,.md .zc .bp{font-size:.45em}
+@media(max-width:640px){.hpb.me{display:none}.hpb.foe{max-width:64%}.hpb.foe b{font-size:14px}.back{white-space:nowrap;font-size:15px}.bh{flex-wrap:wrap;gap:6px}.opts.num{grid-template-columns:repeat(3,1fr);gap:8px}.opts.num .opt{min-height:62px}.work{grid-template-columns:1fr}.wpv{position:static}.road{grid-template-columns:1fr}.hpb{min-width:0;font-size:13px}.nav{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<script>
+/*ZY*/const ZYR={"葉子旋風": ["ㄧㄝˋ", "˙ㄗ", "ㄒㄩㄢˋ", "ㄈㄥ"], "加法火焰": ["ㄐㄧㄚ", "ㄈㄚˇ", "ㄏㄨㄛˇ", "ㄧㄢˋ"], "目前開放第": ["ㄇㄨˋ", "ㄑㄧㄢˊ", "ㄎㄞ", "ㄈㄤˋ", "ㄉㄧˋ"], "個角": ["ㄍㄜˋ", "ㄐㄧㄠˇ"], "買": ["ㄇㄞˇ"], "錯誤": ["ㄘㄨㄛˋ", "ㄨˋ"], "開始對戰": ["ㄎㄞ", "ㄕˇ", "ㄉㄨㄟˋ", "ㄓㄢˋ"], "哪一個形狀有": ["ㄋㄚˇ", "ㄧ", "ㄍㄜˋ", "ㄒㄧㄥˊ", "ㄓㄨㄤˋ", "ㄧㄡˇ"], "幾個是很多個": ["ㄐㄧˇ", "ㄍㄜˋ", "ㄕˋ", "ㄏㄣˇ", "ㄉㄨㄛ", "ㄍㄜˋ"], "刷牙洗臉": ["ㄕㄨㄚ", "ㄧㄚˊ", "ㄒㄧˇ", "ㄌㄧㄢˇ"], "完美勝利": ["ㄨㄢˊ", "ㄇㄟˇ", "ㄕㄥˋ", "ㄌㄧˋ"], "題": ["ㄊㄧˊ"], "畫陀螺": ["ㄏㄨㄚˋ", "ㄊㄨㄛˊ", "ㄌㄨㄛˊ"], "藍色": ["ㄌㄢˊ", "ㄙㄜˋ"], "學校教到第八": ["ㄒㄩㄝˊ", "ㄒㄧㄠˋ", "ㄐㄧㄠ", "ㄉㄠˋ", "ㄉㄧˋ", "ㄅㄚ"], "先打贏前一場": ["ㄒㄧㄢ", "ㄉㄚˇ", "ㄧㄥˊ", "ㄑㄧㄢˊ", "ㄧ", "ㄔㄤˇ"], "花朵盤": ["ㄏㄨㄚ", "ㄉㄨㄛˇ", "ㄆㄢˊ"], "按下": ["ㄢˋ", "ㄒㄧㄚˋ"], "上學": ["ㄕㄤˋ", "ㄒㄩㄝˊ"], "百": ["ㄅㄞˇ"], "吃午餐": ["ㄔ", "ㄨˇ", "ㄘㄢ"], "場": ["ㄔㄤˇ"], "得到徽章": ["ㄉㄜˊ", "ㄉㄠˋ", "ㄏㄨㄟ", "ㄓㄤ"], "插圖": ["ㄔㄚ", "ㄊㄨˊ"], "題型產生器": ["ㄊㄧˊ", "ㄒㄧㄥˊ", "ㄔㄢˇ", "ㄕㄥ", "ㄑㄧˋ"], "勝": ["ㄕㄥˋ"], "顆糖果": ["ㄎㄜ", "ㄊㄤˊ", "ㄍㄨㄛˇ"], "小時": ["ㄒㄧㄠˇ", "ㄕˊ"], "九單元後": ["ㄐㄧㄡˇ", "ㄉㄢ", "ㄩㄢˊ", "ㄏㄡˋ"], "正解": ["ㄓㄥˋ", "ㄐㄧㄝˇ"], "哪一盤是": ["ㄋㄚˇ", "ㄧ", "ㄆㄢˊ", "ㄕˋ"], "三十閃電": ["ㄙㄢ", "ㄕˊ", "ㄕㄢˇ", "ㄉㄧㄢˋ"], "連": ["ㄌㄧㄢˊ"], "黃金魔王環": ["ㄏㄨㄤˊ", "ㄐㄧㄣ", "ㄇㄛˊ", "ㄨㄤˊ", "ㄏㄨㄢˊ"], "通常在做什麼": ["ㄊㄨㄥ", "ㄔㄤˊ", "ㄗㄞˋ", "ㄗㄨㄛˋ", "ㄕㄣˊ", "˙ㄇㄜ"], "備份碼不正確": ["ㄅㄟˋ", "ㄈㄣˋ", "ㄇㄚˇ", "ㄅㄨˋ", "ㄓㄥˋ", "ㄑㄩㄝˋ"], "飛走了": ["ㄈㄟ", "ㄗㄡˇ", "˙ㄌㄜ"], "合起來是幾": ["ㄏㄜˊ", "ㄑㄧˇ", "ㄌㄞˊ", "ㄕˋ", "ㄐㄧˇ"], "冰晶": ["ㄅㄧㄥ", "ㄐㄧㄥ"], "火焰": ["ㄏㄨㄛˇ", "ㄧㄢˋ"], "哪一枝筆最短": ["ㄋㄚˇ", "ㄧ", "ㄓ", "ㄅㄧˇ", "ㄗㄨㄟˋ", "ㄉㄨㄢˇ"], "陀螺工坊": ["ㄊㄨㄛˊ", "ㄌㄨㄛˊ", "ㄍㄨㄥ", "ㄈㄤ"], "起床": ["ㄑㄧˇ", "ㄔㄨㄤˊ"], "發射": ["ㄈㄚ", "ㄕㄜˋ"], "一樣": ["ㄧ", "ㄧㄤˋ"], "在這裡組合出你最強的陀螺": ["ㄗㄞˋ", "ㄓㄜˋ", "˙ㄌㄧ", "ㄗㄨˇ", "ㄏㄜˊ", "ㄔㄨ", "ㄋㄧˇ", "ㄗㄨㄟˋ", "ㄑㄧㄤˊ", "˙ㄉㄜ", "ㄊㄨㄛˊ", "ㄌㄨㄛˊ"], "放學回家後": ["ㄈㄤˋ", "ㄒㄩㄝˊ", "ㄏㄨㄟˊ", "ㄐㄧㄚ", "ㄏㄡˋ"], "沒有特效": ["ㄇㄟˊ", "ㄧㄡˇ", "ㄊㄜˋ", "ㄒㄧㄠˋ"], "第一擊越強": ["ㄉㄧˋ", "ㄧ", "ㄐㄧ", "ㄩㄝˋ", "ㄑㄧㄤˊ"], "下午": ["ㄒㄧㄚˋ", "ㄨˇ"], "哪一個是": ["ㄋㄚˇ", "ㄧ", "ㄍㄜˋ", "ㄕˋ"], "漩渦盤": ["ㄒㄩㄢˊ", "ㄨㄛ", "ㄆㄢˊ"], "勝利": ["ㄕㄥˋ", "ㄌㄧˋ"], "下一場": ["ㄒㄧㄚˋ", "ㄧ", "ㄔㄤˇ"], "圓形": ["ㄩㄢˊ", "ㄒㄧㄥˊ"], "事件": ["ㄕˋ", "ㄐㄧㄢˋ"], "正方形": ["ㄓㄥˋ", "ㄈㄤ", "ㄒㄧㄥˊ"], "就可以開始對戰": ["ㄐㄧㄡˋ", "ㄎㄜˇ", "ㄧˇ", "ㄎㄞ", "ㄕˇ", "ㄉㄨㄟˋ", "ㄓㄢˋ"], "選好顏色": ["ㄒㄩㄢˇ", "ㄏㄠˇ", "ㄧㄢˊ", "ㄙㄜˋ"], "第一次撞擊會變成雙倍": ["ㄉㄧˋ", "ㄧ", "ㄘˋ", "ㄓㄨㄤˋ", "ㄐㄧ", "ㄏㄨㄟˋ", "ㄅㄧㄢˋ", "ㄔㄥˊ", "ㄕㄨㄤ", "ㄅㄟˋ"], "不一樣": ["ㄅㄨˋ", "ㄧ", "ㄧㄤˋ"], "十根一捆": ["ㄕˊ", "ㄍㄣ", "ㄧ", "ㄎㄨㄣˇ"], "重心盤顏色": ["ㄓㄨㄥˋ", "ㄒㄧㄣ", "ㄆㄢˊ", "ㄧㄢˊ", "ㄙㄜˋ"], "那時候是白天還是晚上": ["ㄋㄚˋ", "ㄕˊ", "ㄏㄡˋ", "ㄕˋ", "ㄅㄞˊ", "ㄊㄧㄢ", "ㄏㄞˊ", "ㄕˋ", "ㄨㄢˇ", "ㄕㄤˋ"], "愛心盤": ["ㄞˋ", "ㄒㄧㄣ", "ㄆㄢˊ"], "愛心": ["ㄞˋ", "ㄒㄧㄣ"], "特效": ["ㄊㄜˋ", "ㄒㄧㄠˋ"], "雷電": ["ㄌㄟˊ", "ㄉㄧㄢˋ"], "力量條越滿": ["ㄌㄧˋ", "ㄌㄧㄤˋ", "ㄊㄧㄠˊ", "ㄩㄝˋ", "ㄇㄢˇ"], "得到新零件": ["ㄉㄜˊ", "ㄉㄠˋ", "ㄒㄧㄣ", "ㄌㄧㄥˊ", "ㄐㄧㄢˋ"], "打贏對手會得到新零件": ["ㄉㄚˇ", "ㄧㄥˊ", "ㄉㄨㄟˋ", "ㄕㄡˇ", "ㄏㄨㄟˋ", "ㄉㄜˊ", "ㄉㄠˋ", "ㄒㄧㄣ", "ㄌㄧㄥˊ", "ㄐㄧㄢˋ"], "要怎麼放才公平": ["ㄧㄠˋ", "ㄗㄣˇ", "˙ㄇㄜ", "ㄈㄤˋ", "ㄘㄞˊ", "ㄍㄨㄥ", "ㄆㄧㄥˊ"], "點再過": ["ㄉㄧㄢˇ", "ㄗㄞˋ", "ㄍㄨㄛˋ"], "對戰": ["ㄉㄨㄟˋ", "ㄓㄢˋ"], "顆": ["ㄎㄜ"], "放得越遠越好": ["ㄈㄤˋ", "ㄉㄜˊ", "ㄩㄝˋ", "ㄩㄢˇ", "ㄩㄝˋ", "ㄏㄠˇ"], "答錯不會扣自己的旋轉力": ["ㄉㄚˊ", "ㄘㄨㄛˋ", "ㄅㄨˊ", "ㄏㄨㄟˋ", "ㄎㄡˋ", "ㄗˋ", "ㄐㄧˇ", "˙ㄉㄜ", "ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "ㄌㄧˋ"], "上午": ["ㄕㄤˋ", "ㄨˇ"], "圖鑑": ["ㄊㄨˊ", "ㄐㄧㄢˋ"], "攻擊環": ["ㄍㄨㄥ", "ㄐㄧ", "ㄏㄨㄢˊ"], "改名字": ["ㄍㄞˇ", "ㄇㄧㄥˊ", "˙ㄗ"], "鿿": ["ㄒㄧㄥˋ"], "一次答對會撞擊對手": ["ㄧ", "ㄘˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ", "ㄏㄨㄟˋ", "ㄓㄨㄤˋ", "ㄐㄧ", "ㄉㄨㄟˋ", "ㄕㄡˇ"], "備份進度": ["ㄅㄟˋ", "ㄈㄣˋ", "ㄐㄧㄣˋ", "ㄉㄨˋ"], "戰全部": ["ㄓㄢˋ", "ㄑㄩㄢˊ", "ㄅㄨˋ"], "鑽頭軸": ["ㄗㄨㄢˋ", "ㄊㄡˊ", "ㄓㄡˊ"], "小工具": ["ㄒㄧㄠˇ", "ㄍㄨㄥ", "ㄐㄩˋ"], "打贏": ["ㄉㄚˇ", "ㄧㄥˊ"], "單元": ["ㄉㄢ", "ㄩㄢˊ"], "南一一上數學": ["ㄋㄢˊ", "ㄧ", "ㄧ", "ㄕㄤˋ", "ㄕㄨˋ", "ㄒㄩㄝˊ"], "一共有幾根": ["ㄧ", "ㄍㄨㄥˋ", "ㄧㄡˇ", "ㄐㄧˇ", "ㄍㄣ"], "魔王另給": ["ㄇㄛˊ", "ㄨㄤˊ", "ㄌㄧㄥˋ", "ㄍㄟˇ"], "時鐘": ["ㄕˊ", "ㄓㄨㄥ"], "早上": ["ㄗㄠˇ", "ㄕㄤˋ"], "可以分成": ["ㄎㄜˇ", "ㄧˇ", "ㄈㄣ", "ㄔㄥˊ"], "分合雙子": ["ㄈㄣ", "ㄏㄜˊ", "ㄕㄨㄤ", "˙ㄗ"], "最多連續答對": ["ㄗㄨㄟˋ", "ㄉㄨㄛ", "ㄌㄧㄢˊ", "ㄒㄩˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ"], "閃電": ["ㄕㄢˇ", "ㄉㄧㄢˋ"], "和幾合起來是": ["ㄏㄢˋ", "ㄐㄧˇ", "ㄏㄜˊ", "ㄑㄧˇ", "ㄌㄞˊ", "ㄕˋ"], "產生備份碼": ["ㄔㄢˇ", "ㄕㄥ", "ㄅㄟˋ", "ㄈㄣˋ", "ㄇㄚˇ"], "比長短的時候": ["ㄅㄧˇ", "ㄔㄤˊ", "ㄉㄨㄢˇ", "˙ㄉㄜ", "ㄕˊ", "ㄏㄡˋ"], "多幾個": ["ㄉㄨㄛ", "ㄐㄧˇ", "ㄍㄜˋ"], "把畫面上的中文自動加上注音": ["ㄅㄚˇ", "ㄏㄨㄚˋ", "ㄇㄧㄢˋ", "ㄕㄤˋ", "˙ㄉㄜ", "ㄓㄨㄥ", "ㄨㄣˊ", "ㄗˋ", "ㄉㄨㄥˋ", "ㄐㄧㄚ", "ㄕㄤˋ", "ㄓㄨˋ", "ㄧㄣ"], "一樣嗎": ["ㄧ", "ㄧㄤˋ", "˙ㄇㄚ"], "給了妹妹": ["ㄍㄟˇ", "˙ㄌㄜ", "ㄇㄟˋ", "˙ㄇㄟ"], "個十和": ["ㄍㄜˋ", "ㄕˊ", "ㄏㄢˋ"], "閃電星": ["ㄕㄢˇ", "ㄉㄧㄢˋ", "ㄒㄧㄥ"], "個零件": ["ㄍㄜˋ", "ㄌㄧㄥˊ", "ㄐㄧㄢˋ"], "還原": ["ㄏㄞˊ", "ㄩㄢˊ"], "最終對決": ["ㄗㄨㄟˋ", "ㄓㄨㄥ", "ㄉㄨㄟˋ", "ㄐㄩㄝˊ"], "左邊盤子有": ["ㄗㄨㄛˇ", "ㄅㄧㄢ", "ㄆㄢˊ", "˙ㄗ", "ㄧㄡˇ"], "晚上": ["ㄨㄢˇ", "ㄕㄤˋ"], "和幾": ["ㄏㄢˋ", "ㄐㄧˇ"], "數一數": ["ㄕㄨˇ", "ㄧ", "ㄕㄨˇ"], "一共是幾個": ["ㄧ", "ㄍㄨㄥˋ", "ㄕˋ", "ㄐㄧˇ", "ㄍㄜˋ"], "放在同一個起點": ["ㄈㄤˋ", "ㄗㄞˋ", "ㄊㄨㄥˊ", "ㄧ", "ㄍㄜˋ", "ㄑㄧˇ", "ㄉㄧㄢˇ"], "答對": ["ㄉㄚˊ", "ㄉㄨㄟˋ"], "貼上": ["ㄊㄧㄝ", "ㄕㄤˋ"], "戰多一種": ["ㄓㄢˋ", "ㄉㄨㄛ", "ㄧ", "ㄓㄨㄥˇ"], "裝上": ["ㄓㄨㄤ", "ㄕㄤˋ"], "超強撞擊": ["ㄔㄠ", "ㄑㄧㄤˊ", "ㄓㄨㄤˋ", "ㄐㄧ"], "關閉第": ["ㄍㄨㄢ", "ㄅㄧˋ", "ㄉㄧˋ"], "熱身賽": ["ㄖㄜˋ", "ㄕㄣ", "ㄙㄞˋ"], "題目物件": ["ㄊㄧˊ", "ㄇㄨˋ", "ㄨˋ", "ㄐㄧㄢˋ"], "個一是多少": ["ㄍㄜˋ", "ㄧ", "ㄕˋ", "ㄉㄨㄛ", "ㄕㄠˇ"], "長條": ["ㄓㄤˇ", "ㄊㄧㄠˊ"], "對手撐住了": ["ㄉㄨㄟˋ", "ㄕㄡˇ", "ㄔㄥ", "ㄓㄨˋ", "˙ㄌㄜ"], "命中": ["ㄇㄧㄥˋ", "ㄓㄨㄥˋ"], "彩虹": ["ㄘㄞˇ", "ㄏㄨㄥˊ"], "又來了": ["ㄧㄡˋ", "ㄌㄞˊ", "˙ㄌㄜ"], "題目文字": ["ㄊㄧˊ", "ㄇㄨˋ", "ㄨㄣˊ", "ㄗˋ"], "都是很多個": ["ㄉㄡ", "ㄕˋ", "ㄏㄣˇ", "ㄉㄨㄛ", "ㄍㄜˋ"], "一": ["ㄧ"], "從前面數來第": ["ㄘㄨㄥˊ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "ㄕㄨˇ", "ㄌㄞˊ", "ㄉㄧˋ"], "中心在": ["ㄓㄨㄥ", "ㄒㄧㄣ", "ㄗㄞˋ"], "基本環": ["ㄐㄧ", "ㄅㄣˇ", "ㄏㄨㄢˊ"], "收集": ["ㄕㄡ", "ㄐㄧˊ"], "答錯幾次才答對只得": ["ㄉㄚˊ", "ㄘㄨㄛˋ", "ㄐㄧˇ", "ㄘˋ", "ㄘㄞˊ", "ㄉㄚˊ", "ㄉㄨㄟˋ", "ㄓˇ", "ㄉㄜˊ"], "第": ["ㄉㄧˋ"], "火焰環": ["ㄏㄨㄛˇ", "ㄧㄢˋ", "ㄏㄨㄢˊ"], "現在一共有幾隻": ["ㄒㄧㄢˋ", "ㄗㄞˋ", "ㄧ", "ㄍㄨㄥˋ", "ㄧㄡˇ", "ㄐㄧˇ", "ㄓ"], "重心盤": ["ㄓㄨㄥˋ", "ㄒㄧㄣ", "ㄆㄢˊ"], "目前沒有": ["ㄇㄨˋ", "ㄑㄧㄢˊ", "ㄇㄟˊ", "ㄧㄡˇ"], "戰只出前兩種題型": ["ㄓㄢˋ", "ㄓˇ", "ㄔㄨ", "ㄑㄧㄢˊ", "ㄌㄧㄤˇ", "ㄓㄨㄥˇ", "ㄊㄧˊ", "ㄒㄧㄥˊ"], "個": ["ㄍㄜˋ"], "再挑戰": ["ㄗㄞˋ", "ㄊㄧㄠ", "ㄓㄢˋ"], "回對戰之路": ["ㄏㄨㄟˊ", "ㄉㄨㄟˋ", "ㄓㄢˋ", "ㄓ", "ㄌㄨˋ"], "海浪環": ["ㄏㄞˇ", "ㄌㄤˋ", "ㄏㄨㄢˊ"], "單元開放": ["ㄉㄢ", "ㄩㄢˊ", "ㄎㄞ", "ㄈㄤˋ"], "一端對齊": ["ㄧ", "ㄉㄨㄢ", "ㄉㄨㄟˋ", "ㄑㄧˊ"], "比": ["ㄅㄧˇ"], "星星": ["ㄒㄧㄥ", "ㄒㄧㄥ"], "徽章": ["ㄏㄨㄟ", "ㄓㄤ"], "個是誰": ["ㄍㄜˋ", "ㄕˋ", "ㄕㄟˊ"], "開頭的備份碼": ["ㄎㄞ", "ㄊㄡˊ", "˙ㄉㄜ", "ㄅㄟˋ", "ㄈㄣˋ", "ㄇㄚˇ"], "總複習": ["ㄗㄨㄥˇ", "ㄈㄨˋ", "ㄒㄧˊ"], "一樣多": ["ㄧ", "ㄧㄤˋ", "ㄉㄨㄛ"], "並得": ["ㄅㄧㄥˋ", "ㄉㄜˊ"], "攻擊環顏色": ["ㄍㄨㄥ", "ㄐㄧ", "ㄏㄨㄢˊ", "ㄧㄢˊ", "ㄙㄜˋ"], "王": ["ㄨㄤˊ"], "綠色": ["ㄌㄩˋ", "ㄙㄜˋ"], "形狀": ["ㄒㄧㄥˊ", "ㄓㄨㄤˋ"], "多": ["ㄉㄨㄛ"], "星光": ["ㄒㄧㄥ", "ㄍㄨㄤ"], "方塊鐵壁": ["ㄈㄤ", "ㄎㄨㄞˋ", "ㄊㄧㄝˇ", "ㄅㄧˋ"], "皇冠環": ["ㄏㄨㄤˊ", "ㄍㄨㄢ", "ㄏㄨㄢˊ"], "畫面": ["ㄏㄨㄚˋ", "ㄇㄧㄢˋ"], "而且這題會在同一場": ["ㄦˊ", "ㄑㄧㄝˇ", "ㄓㄜˋ", "ㄊㄧˊ", "ㄏㄨㄟˋ", "ㄗㄞˋ", "ㄊㄨㄥˊ", "ㄧ", "ㄔㄤˇ"], "球": ["ㄑㄧㄡˊ"], "鐵壁盾": ["ㄊㄧㄝˇ", "ㄅㄧˋ", "ㄉㄨㄣˋ"], "糖果": ["ㄊㄤˊ", "ㄍㄨㄛˇ"], "剛剛這題是猜的": ["ㄍㄤ", "ㄍㄤ", "ㄓㄜˋ", "ㄊㄧˊ", "ㄕˋ", "ㄘㄞ", "˙ㄉㄜ"], "這場賺到": ["ㄓㄜˋ", "ㄔㄤˇ", "ㄓㄨㄢˋ", "ㄉㄠˋ"], "以內的數": ["ㄧˇ", "ㄋㄟˋ", "˙ㄉㄜ", "ㄕㄨˋ"], "是上午還是下午": ["ㄕˋ", "ㄕㄤˋ", "ㄨˇ", "ㄏㄞˊ", "ㄕˋ", "ㄒㄧㄚˋ", "ㄨˇ"], "素色盤": ["ㄙㄨˋ", "ㄙㄜˋ", "ㄆㄢˊ"], "有幾個": ["ㄧㄡˇ", "ㄐㄧˇ", "ㄍㄜˋ"], "認識形狀": ["ㄖㄣˋ", "ㄕˊ", "ㄒㄧㄥˊ", "ㄓㄨㄤˋ"], "第幾個是一個": ["ㄉㄧˋ", "ㄐㄧˇ", "ㄍㄜˋ", "ㄕˋ", "ㄧ", "ㄍㄜˋ"], "老鼠": ["ㄌㄠˇ", "ㄕㄨˇ"], "吃早餐": ["ㄔ", "ㄗㄠˇ", "ㄘㄢ"], "請把上面的備份碼複製起來存好": ["ㄑㄧㄥˇ", "ㄅㄚˇ", "ㄕㄤˋ", "ㄇㄧㄢˋ", "˙ㄉㄜ", "ㄅㄟˋ", "ㄈㄣˋ", "ㄇㄚˇ", "ㄈㄨˋ", "ㄓˋ", "ㄑㄧˇ", "ㄌㄞˊ", "ㄘㄨㄣˊ", "ㄏㄠˇ"], "可以看每個零件怎麼得到": ["ㄎㄜˇ", "ㄧˇ", "ㄎㄢˋ", "ㄇㄟˇ", "ㄍㄜˋ", "ㄌㄧㄥˊ", "ㄐㄧㄢˋ", "ㄗㄣˇ", "˙ㄇㄜ", "ㄉㄜˊ", "ㄉㄠˋ"], "獎勵": ["ㄐㄧㄤˇ", "ㄌㄧˋ"], "停止旋轉了": ["ㄊㄧㄥˊ", "ㄓˇ", "ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "˙ㄌㄜ"], "計分方式": ["ㄐㄧˋ", "ㄈㄣ", "ㄈㄤ", "ㄕˋ"], "冠軍賽": ["ㄍㄨㄢˋ", "ㄐㄩㄣ", "ㄙㄞˋ"], "星星刃": ["ㄒㄧㄥ", "ㄒㄧㄥ", "ㄖㄣˋ"], "圖鑑與徽章": ["ㄊㄨˊ", "ㄐㄧㄢˋ", "ㄩˇ", "ㄏㄨㄟ", "ㄓㄤ"], "黑洞": ["ㄏㄟ", "ㄉㄨㄥˋ"], "這次要一次答對": ["ㄓㄜˋ", "ㄘˋ", "ㄧㄠˋ", "ㄧ", "ㄘˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ"], "點點盤": ["ㄉㄧㄢˇ", "ㄉㄧㄢˇ", "ㄆㄢˊ"], "發射時力量條在": ["ㄈㄚ", "ㄕㄜˋ", "ㄕˊ", "ㄌㄧˋ", "ㄌㄧㄤˋ", "ㄊㄧㄠˊ", "ㄗㄞˋ"], "是幾點": ["ㄕˋ", "ㄐㄧˇ", "ㄉㄧㄢˇ"], "猛爪環": ["ㄇㄥˇ", "ㄓㄠˇ", "ㄏㄨㄢˊ"], "陀螺的名字": ["ㄊㄨㄛˊ", "ㄌㄨㄛˊ", "˙ㄉㄜ", "ㄇㄧㄥˊ", "˙ㄗ"], "比長短": ["ㄅㄧˇ", "ㄔㄤˊ", "ㄉㄨㄢˇ"], "平頭軸": ["ㄆㄧㄥˊ", "ㄊㄡˊ", "ㄓㄡˊ"], "小貓": ["ㄒㄧㄠˇ", "ㄇㄠ"], "盤子裡什麼都沒有": ["ㄆㄢˊ", "˙ㄗ", "ㄌㄧˇ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄉㄡ", "ㄇㄟˊ", "ㄧㄡˇ"], "顏色": ["ㄧㄢˊ", "ㄙㄜˋ"], "旋轉中": ["ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "ㄓㄨㄥ"], "超強發射": ["ㄔㄠ", "ㄑㄧㄤˊ", "ㄈㄚ", "ㄕㄜˋ"], "小鴨": ["ㄒㄧㄠˇ", "ㄧㄚ"], "愛心泡泡": ["ㄞˋ", "ㄒㄧㄣ", "ㄆㄠˋ", "ㄆㄠˋ"], "個加": ["ㄍㄜˋ", "ㄐㄧㄚ"], "排排隊長": ["ㄆㄞˊ", "ㄆㄞˊ", "ㄉㄨㄟˋ", "ㄓㄤˇ"], "打開第": ["ㄉㄚˇ", "ㄎㄞ", "ㄉㄧˋ"], "哪一種比較多": ["ㄋㄚˇ", "ㄧ", "ㄓㄨㄥˇ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄉㄨㄛ"], "時鐘上是幾點": ["ㄕˊ", "ㄓㄨㄥ", "ㄕㄤˋ", "ㄕˋ", "ㄐㄧˇ", "ㄉㄧㄢˇ"], "順序與多少": ["ㄕㄨㄣˋ", "ㄒㄩˋ", "ㄩˇ", "ㄉㄨㄛ", "ㄕㄠˇ"], "長短尺刃": ["ㄔㄤˊ", "ㄉㄨㄢˇ", "ㄔˇ", "ㄖㄣˋ"], "隨便放就可以": ["ㄙㄨㄟˊ", "ㄅㄧㄢˋ", "ㄈㄤˋ", "ㄐㄧㄡˋ", "ㄎㄜˇ", "ㄧˇ"], "扣": ["ㄎㄡˋ"], "閃電環": ["ㄕㄢˇ", "ㄉㄧㄢˋ", "ㄏㄨㄢˊ"], "點起床": ["ㄉㄧㄢˇ", "ㄑㄧˇ", "ㄔㄨㄤˊ"], "樹": ["ㄕㄨˋ"], "正式賽": ["ㄓㄥˋ", "ㄕˋ", "ㄙㄞˋ"], "從前面數來": ["ㄘㄨㄥˊ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "ㄕㄨˇ", "ㄌㄞˊ"], "半徑約": ["ㄅㄢˋ", "ㄐㄧㄥˋ", "ㄩㄝ"], "俯視圖": ["ㄈㄨˇ", "ㄕˋ", "ㄊㄨˊ"], "哪一件事最先做": ["ㄋㄚˇ", "ㄧ", "ㄐㄧㄢˋ", "ㄕˋ", "ㄗㄨㄟˋ", "ㄒㄧㄢ", "ㄗㄨㄛˋ"], "打贏黑洞魔王": ["ㄉㄚˇ", "ㄧㄥˊ", "ㄏㄟ", "ㄉㄨㄥˋ", "ㄇㄛˊ", "ㄨㄤˊ"], "設計你的戰鬥陀螺": ["ㄕㄜˋ", "ㄐㄧˋ", "ㄋㄧˇ", "˙ㄉㄜ", "ㄓㄢˋ", "ㄉㄡˋ", "ㄊㄨㄛˊ", "ㄌㄨㄛˊ"], "還有再挑戰的題目": ["ㄏㄞˊ", "ㄧㄡˇ", "ㄗㄞˋ", "ㄊㄧㄠ", "ㄓㄢˋ", "˙ㄉㄜ", "ㄊㄧˊ", "ㄇㄨˋ"], "分與合": ["ㄈㄣ", "ㄩˇ", "ㄏㄜˊ"], "吃晚餐": ["ㄔ", "ㄨㄢˇ", "ㄘㄢ"], "月亮盤": ["ㄩㄝˋ", "˙ㄌㄧㄤ", "ㄆㄢˊ"], "一捆是": ["ㄧ", "ㄎㄨㄣˇ", "ㄕˋ"], "旋風刃": ["ㄒㄩㄢˋ", "ㄈㄥ", "ㄖㄣˋ"], "草地上有": ["ㄘㄠˇ", "ㄉㄧˋ", "ㄕㄤˋ", "ㄧㄡˇ"], "陀螺零件": ["ㄊㄨㄛˊ", "ㄌㄨㄛˊ", "ㄌㄧㄥˊ", "ㄐㄧㄢˋ"], "就贏了": ["ㄐㄧㄡˋ", "ㄧㄥˊ", "˙ㄌㄜ"], "打贏全部九位對手的第三場後開放": ["ㄉㄚˇ", "ㄧㄥˊ", "ㄑㄩㄢˊ", "ㄅㄨˋ", "ㄐㄧㄡˇ", "ㄨㄟˋ", "ㄉㄨㄟˋ", "ㄕㄡˇ", "˙ㄉㄜ", "ㄉㄧˋ", "ㄙㄢ", "ㄔㄤˇ", "ㄏㄡˋ", "ㄎㄞ", "ㄈㄤˋ"], "少": ["ㄕㄠˇ"], "次": ["ㄘˋ"], "哥哥有": ["ㄍㄜ", "˙ㄍㄜ", "ㄧㄡˇ"], "到": ["ㄉㄠˋ"], "和": ["ㄏㄢˋ"], "寫功課": ["ㄒㄧㄝˇ", "ㄍㄨㄥ", "ㄎㄜˋ"], "哪一枝筆最長": ["ㄋㄚˇ", "ㄧ", "ㄓ", "ㄅㄧˇ", "ㄗㄨㄟˋ", "ㄔㄤˊ"], "圓頭軸": ["ㄩㄢˊ", "ㄊㄡˊ", "ㄓㄡˊ"], "存檔": ["ㄘㄨㄣˊ", "ㄉㄤˋ"], "以內的減法": ["ㄧˇ", "ㄋㄟˋ", "˙ㄉㄜ", "ㄐㄧㄢˇ", "ㄈㄚˇ"], "點要做什麼比較適合": ["ㄉㄧㄢˇ", "ㄧㄠˋ", "ㄗㄨㄛˋ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄕˋ", "ㄏㄜˊ"], "這是什麼形狀": ["ㄓㄜˋ", "ㄕˋ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄒㄧㄥˊ", "ㄓㄨㄤˋ"], "枚": ["ㄇㄟˊ"], "從前面數來排第幾個": ["ㄘㄨㄥˊ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "ㄕㄨˇ", "ㄌㄞˊ", "ㄆㄞˊ", "ㄉㄧˋ", "ㄐㄧˇ", "ㄍㄜˋ"], "氣球": ["ㄑㄧˋ", "ㄑㄧㄡˊ"], "使用中": ["ㄕˇ", "ㄩㄥˋ", "ㄓㄨㄥ"], "正解說明": ["ㄓㄥˋ", "ㄐㄧㄝˇ", "ㄕㄨㄛ", "ㄇㄧㄥˊ"], "兔子": ["ㄊㄨˋ", "˙ㄗ"], "零件收集": ["ㄌㄧㄥˊ", "ㄐㄧㄢˋ", "ㄕㄡ", "ㄐㄧˊ"], "花瓣環": ["ㄏㄨㄚ", "ㄅㄢˋ", "ㄏㄨㄢˊ"], "幫你的陀螺取一個帥氣的名字": ["ㄅㄤ", "ㄋㄧˇ", "˙ㄉㄜ", "ㄊㄨㄛˊ", "ㄌㄨㄛˊ", "ㄑㄩˇ", "ㄧ", "ㄍㄜˋ", "ㄕㄨㄞˋ", "ㄑㄧˋ", "˙ㄉㄜ", "ㄇㄧㄥˊ", "˙ㄗ"], "先打贏前一位對手的第一場": ["ㄒㄧㄢ", "ㄉㄚˇ", "ㄧㄥˊ", "ㄑㄧㄢˊ", "ㄧ", "ㄨㄟˋ", "ㄉㄨㄟˋ", "ㄕㄡˇ", "˙ㄉㄜ", "ㄉㄧˋ", "ㄧ", "ㄔㄤˇ"], "點旋轉力": ["ㄉㄧㄢˇ", "ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "ㄌㄧˋ"], "已得到": ["ㄧˇ", "ㄉㄜˊ", "ㄉㄠˋ"], "黑洞魔王": ["ㄏㄟ", "ㄉㄨㄥˋ", "ㄇㄛˊ", "ㄨㄤˊ"], "書": ["ㄕㄨ"], "對戰之路": ["ㄉㄨㄟˋ", "ㄓㄢˋ", "ㄓ", "ㄌㄨˋ"], "例如": ["ㄌㄧˋ", "ㄖㄨˊ"], "有": ["ㄧㄡˇ"], "家長區": ["ㄐㄧㄚ", "ㄓㄤˇ", "ㄑㄩ"], "小豬": ["ㄒㄧㄠˇ", "ㄓㄨ"], "尖頭軸": ["ㄐㄧㄢ", "ㄊㄡˊ", "ㄓㄡˊ"], "答對了": ["ㄉㄚˊ", "ㄉㄨㄟˋ", "˙ㄌㄜ"], "對手圖鑑": ["ㄉㄨㄟˋ", "ㄕㄡˇ", "ㄊㄨˊ", "ㄐㄧㄢˋ"], "每一題都一次答對": ["ㄇㄟˇ", "ㄧ", "ㄊㄧˊ", "ㄉㄡ", "ㄧ", "ㄘˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ"], "點半": ["ㄉㄧㄢˇ", "ㄅㄢˋ"], "是幾個": ["ㄕˋ", "ㄐㄧˇ", "ㄍㄜˋ"], "以內的加法": ["ㄧˇ", "ㄋㄟˋ", "˙ㄉㄜ", "ㄐㄧㄚ", "ㄈㄚˇ"], "小圖示": ["ㄒㄧㄠˇ", "ㄊㄨˊ", "ㄕˋ"], "注音": ["ㄓㄨˋ", "ㄧㄣ"], "星星盤": ["ㄒㄧㄥ", "ㄒㄧㄥ", "ㄆㄢˊ"], "還剩幾個": ["ㄏㄞˊ", "ㄕㄥˋ", "ㄐㄧˇ", "ㄍㄜˋ"], "疾風": ["ㄐㄧˊ", "ㄈㄥ"], "隻": ["ㄓ"], "關閉": ["ㄍㄨㄢ", "ㄅㄧˋ"], "第一場勝利": ["ㄉㄧˋ", "ㄧ", "ㄔㄤˇ", "ㄕㄥˋ", "ㄌㄧˋ"], "睡覺": ["ㄕㄨㄟˋ", "ㄐㄧㄠˋ"], "的後面一個數是幾": ["˙ㄉㄜ", "ㄏㄡˋ", "ㄇㄧㄢˋ", "ㄧ", "ㄍㄜˋ", "ㄕㄨˋ", "ㄕˋ", "ㄐㄧˇ"], "小狗": ["ㄒㄧㄠˇ", "ㄍㄡˇ"], "哥哥還有幾顆": ["ㄍㄜ", "˙ㄍㄜ", "ㄏㄞˊ", "ㄧㄡˇ", "ㄐㄧˇ", "ㄎㄜ"], "沒有時間限制": ["ㄇㄟˊ", "ㄧㄡˇ", "ㄕˊ", "ㄐㄧㄢ", "ㄒㄧㄢˋ", "ㄓˋ"], "青蛙": ["ㄑㄧㄥ", "ㄨㄚ"], "打敗前七位對手": ["ㄉㄚˇ", "ㄅㄞˋ", "ㄑㄧㄢˊ", "ㄑㄧ", "ㄨㄟˋ", "ㄉㄨㄟˋ", "ㄕㄡˇ"], "三角形": ["ㄙㄢ", "ㄐㄧㄠˇ", "ㄒㄧㄥˊ"], "紅色": ["ㄏㄨㄥˊ", "ㄙㄜˋ"], "數數旋風": ["ㄕㄨˇ", "ㄕㄨˋ", "ㄒㄩㄢˋ", "ㄈㄥ"], "軸心": ["ㄓㄡˊ", "ㄒㄧㄣ"], "七": ["ㄑㄧ"], "哪一件事最後做": ["ㄋㄚˇ", "ㄧ", "ㄐㄧㄢˋ", "ㄕˋ", "ㄗㄨㄟˋ", "ㄏㄡˋ", "ㄗㄨㄛˋ"], "小熊": ["ㄒㄧㄠˇ", "ㄒㄩㄥˊ"], "中午": ["ㄓㄨㄥ", "ㄨˇ"], "根": ["ㄍㄣ"], "時間": ["ㄕˊ", "ㄐㄧㄢ"], "哪一座積木塔比較高": ["ㄋㄚˇ", "ㄧ", "ㄗㄨㄛˋ", "ㄐㄧ", "ㄇㄨˋ", "ㄊㄚˇ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄍㄠ"], "打敗黑洞魔王": ["ㄉㄚˇ", "ㄅㄞˋ", "ㄏㄟ", "ㄉㄨㄥˋ", "ㄇㄛˊ", "ㄨㄤˊ"], "腳印": ["ㄐㄧㄠˇ", "ㄧㄣˋ"], "魚": ["ㄩˊ"], "撞擊": ["ㄓㄨㄤˋ", "ㄐㄧ"], "等一下再挑戰一次": ["ㄉㄥˇ", "ㄧ", "ㄒㄧㄚˋ", "ㄗㄞˋ", "ㄊㄧㄠ", "ㄓㄢˋ", "ㄧ", "ㄘˋ"], "連續答對": ["ㄌㄧㄢˊ", "ㄒㄩˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ"], "還原成功": ["ㄏㄞˊ", "ㄩㄢˊ", "ㄔㄥˊ", "ㄍㄨㄥ"], "時鐘幻影": ["ㄕˊ", "ㄓㄨㄥ", "ㄏㄨㄢˋ", "ㄧㄥˇ"], "和前面的": ["ㄏㄢˋ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "˙ㄉㄜ"], "閃光盤": ["ㄕㄢˇ", "ㄍㄨㄤ", "ㄆㄢˊ"], "長方形": ["ㄔㄤˊ", "ㄈㄤ", "ㄒㄧㄥˊ"], "蘋果": ["ㄆㄧㄥˊ", "ㄍㄨㄛˇ"], "各單元": ["ㄍㄜˋ", "ㄉㄢ", "ㄩㄢˊ"], "是多少": ["ㄕˋ", "ㄉㄨㄛ", "ㄕㄠˇ"], "一場對戰的題目": ["ㄧ", "ㄔㄤˇ", "ㄉㄨㄟˋ", "ㄓㄢˋ", "˙ㄉㄜ", "ㄊㄧˊ", "ㄇㄨˋ"], "再想一想": ["ㄗㄞˋ", "ㄒㄧㄤˇ", "ㄧ", "ㄒㄧㄤˇ"], "等爸爸媽媽打開": ["ㄉㄥˇ", "ㄅㄚˋ", "˙ㄅㄚ", "ㄇㄚ", "˙ㄇㄚ", "ㄉㄚˇ", "ㄎㄞ"], "常猜錯的題目": ["ㄔㄤˊ", "ㄘㄞ", "ㄘㄨㄛˋ", "˙ㄉㄜ", "ㄊㄧˊ", "ㄇㄨˋ"], "件": ["ㄐㄧㄢˋ"], "點放學": ["ㄉㄧㄢˇ", "ㄈㄤˋ", "ㄒㄩㄝˊ"], "一次答對": ["ㄧ", "ㄘˋ", "ㄉㄚˊ", "ㄉㄨㄟˋ"], "以上": ["ㄧˇ", "ㄕㄤˋ"], "旋轉力": ["ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "ㄌㄧˋ"], "滿": ["ㄇㄢˇ"], "漂亮": ["ㄆㄧㄠˋ", "˙ㄌㄧㄤ"], "好厲害": ["ㄏㄠˇ", "ㄌㄧˋ", "ㄏㄞˋ"], "枚金幣": ["ㄇㄟˊ", "ㄐㄧㄣ", "ㄅㄧˋ"], "減法冰刃": ["ㄐㄧㄢˇ", "ㄈㄚˇ", "ㄅㄧㄥ", "ㄖㄣˋ"], "月亮": ["ㄩㄝˋ", "˙ㄌㄧㄤ"], "哪一個數比較大": ["ㄋㄚˇ", "ㄧ", "ㄍㄜˋ", "ㄕㄨˋ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄉㄚˋ"], "格子盤": ["ㄍㄜˊ", "˙ㄗ", "ㄆㄢˊ"], "每一位對手都要打三場": ["ㄇㄟˇ", "ㄧ", "ㄨㄟˋ", "ㄉㄨㄟˋ", "ㄕㄡˇ", "ㄉㄡ", "ㄧㄠˋ", "ㄉㄚˇ", "ㄙㄢ", "ㄔㄤˇ"], "接著做什麼比較適合": ["ㄐㄧㄝ", "˙ㄓㄜ", "ㄗㄨㄛˋ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄕˋ", "ㄏㄜˊ"], "動物排隊": ["ㄉㄨㄥˋ", "ㄨˋ", "ㄆㄞˊ", "ㄉㄨㄟˋ"], "你的陀螺就會撞擊對手": ["ㄋㄧˇ", "˙ㄉㄜ", "ㄊㄨㄛˊ", "ㄌㄨㄛˊ", "ㄐㄧㄡˋ", "ㄏㄨㄟˋ", "ㄓㄨㄤˋ", "ㄐㄧ", "ㄉㄨㄟˋ", "ㄕㄡˇ"], "答對題目": ["ㄉㄚˊ", "ㄉㄨㄟˋ", "ㄊㄧˊ", "ㄇㄨˋ"], "左邊是前面": ["ㄗㄨㄛˇ", "ㄅㄧㄢ", "ㄕˋ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ"], "個氣球": ["ㄍㄜˋ", "ㄑㄧˋ", "ㄑㄧㄡˊ"], "條紋盤": ["ㄊㄧㄠˊ", "ㄨㄣˊ", "ㄆㄢˊ"], "點": ["ㄉㄧㄢˇ"], "按下面的按鈕打開": ["ㄢˋ", "ㄒㄧㄚˋ", "ㄇㄧㄢˋ", "˙ㄉㄜ", "ㄢˋ", "ㄋㄧㄡˇ", "ㄉㄚˇ", "ㄎㄞ"], "學校還沒教到": ["ㄒㄩㄝˊ", "ㄒㄧㄠˋ", "ㄏㄞˊ", "ㄇㄟˊ", "ㄐㄧㄠ", "ㄉㄠˋ"], "的前面一個數是幾": ["˙ㄉㄜ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "ㄧ", "ㄍㄜˋ", "ㄕㄨˋ", "ㄕˋ", "ㄐㄧˇ"], "中心圖案": ["ㄓㄨㄥ", "ㄒㄧㄣ", "ㄊㄨˊ", "ㄢˋ"], "每單元三戰的獎勵": ["ㄇㄟˇ", "ㄉㄢ", "ㄩㄢˊ", "ㄙㄢ", "ㄓㄢˋ", "˙ㄉㄜ", "ㄐㄧㄤˇ", "ㄌㄧˋ"], "右邊盤子有幾個": ["ㄧㄡˋ", "ㄅㄧㄢ", "ㄆㄢˊ", "˙ㄗ", "ㄧㄡˇ", "ㄐㄧˇ", "ㄍㄜˋ"], "小雞": ["ㄒㄧㄠˇ", "ㄐㄧ"], "一共有": ["ㄧ", "ㄍㄨㄥˋ", "ㄧㄡˇ"], "再打一次": ["ㄗㄞˋ", "ㄉㄚˇ", "ㄧ", "ㄘˋ"], "白天": ["ㄅㄞˊ", "ㄊㄧㄢ"], "哪一個推一下會滾動": ["ㄋㄚˇ", "ㄧ", "ㄍㄜˋ", "ㄊㄨㄟ", "ㄧ", "ㄒㄧㄚˋ", "ㄏㄨㄟˋ", "ㄍㄨㄣˇ", "ㄉㄨㄥˋ"], "黃色": ["ㄏㄨㄤˊ", "ㄙㄜˋ"], "哪一本書比較厚": ["ㄋㄚˇ", "ㄧ", "ㄅㄣˇ", "ㄕㄨ", "ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄏㄡˋ"], "把對手的旋轉力打到": ["ㄅㄚˇ", "ㄉㄨㄟˋ", "ㄕㄡˇ", "˙ㄉㄜ", "ㄒㄩㄢˊ", "ㄓㄨㄢˇ", "ㄌㄧˋ", "ㄉㄚˇ", "ㄉㄠˋ"], "長耳": ["ㄔㄤˊ", "ㄦˇ"], "一起": ["ㄧ", "ㄑㄧˇ"], "長大": ["ㄓㄤˇ", "ㄉㄚˋ"], "朋友": ["ㄆㄥˊ", "ㄧㄡˇ"], "媽媽": ["ㄇㄚ", "˙ㄇㄚ"], "妹妹": ["ㄇㄟˋ", "˙ㄇㄟ"], "爸爸": ["ㄅㄚˋ", "˙ㄅㄚ"], "哥哥": ["ㄍㄜ", "˙ㄍㄜ"], "弟弟": ["ㄉㄧˋ", "˙ㄉㄧ"], "衣服": ["ㄧ", "˙ㄈㄨ"], "喜歡": ["ㄒㄧˇ", "˙ㄏㄨㄢ"], "東西": ["ㄉㄨㄥ", "˙ㄒㄧ"], "蘿蔔": ["ㄌㄨㄛˊ", "˙ㄅㄛ"], "眼睛": ["ㄧㄢˇ", "˙ㄐㄧㄥ"], "石頭": ["ㄕˊ", "˙ㄊㄡ"], "這個": ["ㄓㄜˋ", "˙ㄍㄜ"], "那個": ["ㄋㄚˋ", "˙ㄍㄜ"], "兩個": ["ㄌㄧㄤˇ", "˙ㄍㄜ"], "這裡": ["ㄓㄜˋ", "˙ㄌㄧ"], "那裡": ["ㄋㄚˋ", "˙ㄌㄧ"], "看看": ["ㄎㄢˋ", "˙ㄎㄢ"], "長頸鹿": ["ㄔㄤˊ", "ㄐㄧㄥˇ", "ㄌㄨˋ"], "名字": ["ㄇㄧㄥˊ", "˙ㄗ"], "耳朵": ["ㄦˇ", "˙ㄉㄨㄛ"], "長耳朵": ["ㄔㄤˊ", "ㄦˇ", "˙ㄉㄨㄛ"], "獲得": ["ㄏㄨㄛˋ", "ㄉㄜˊ"], "長短": ["ㄔㄤˊ", "ㄉㄨㄢˇ"], "最長": ["ㄗㄨㄟˋ", "ㄔㄤˊ"], "比較長": ["ㄅㄧˇ", "ㄐㄧㄠˋ", "ㄔㄤˊ"], "多少": ["ㄉㄨㄛ", "ㄕㄠˇ"], "幾個": ["ㄐㄧˇ", "ㄍㄜˋ"], "一個": ["ㄧ", "ㄍㄜˋ"], "數數": ["ㄕㄨˇ", "ㄕㄨˋ"], "數到": ["ㄕㄨˇ", "ㄉㄠˋ"], "數來": ["ㄕㄨˇ", "ㄌㄞˊ"], "數字": ["ㄕㄨˋ", "ㄗˋ"], "一個數": ["ㄧ", "ㄍㄜˋ", "ㄕㄨˋ"], "個數": ["ㄍㄜˋ", "ㄕㄨˋ"], "旋轉": ["ㄒㄩㄢˊ", "ㄓㄨㄢˇ"], "陀螺": ["ㄊㄨㄛˊ", "ㄌㄨㄛˊ"], "重心": ["ㄓㄨㄥˋ", "ㄒㄧㄣ"], "還剩": ["ㄏㄞˊ", "ㄕㄥˋ"], "還有": ["ㄏㄞˊ", "ㄧㄡˇ"], "得到": ["ㄉㄜˊ", "ㄉㄠˋ"], "答錯": ["ㄉㄚˊ", "ㄘㄨㄛˋ"], "一共": ["ㄧ", "ㄍㄨㄥˋ"], "一下": ["ㄧ", "ㄒㄧㄚˋ"], "一端": ["ㄧ", "ㄉㄨㄢ"], "一捆": ["ㄧ", "ㄎㄨㄣˇ"], "一枝": ["ㄧ", "ㄓ"], "一本": ["ㄧ", "ㄅㄣˇ"], "一座": ["ㄧ", "ㄗㄨㄛˋ"], "一種": ["ㄧ", "ㄓㄨㄥˇ"], "一件": ["ㄧ", "ㄐㄧㄢˋ"], "一位": ["ㄧ", "ㄨㄟˋ"], "一場": ["ㄧ", "ㄔㄤˇ"], "一題": ["ㄧ", "ㄊㄧˊ"], "一次": ["ㄧ", "ㄘˋ"], "一點": ["ㄧ", "ㄉㄧㄢˇ"], "第一": ["ㄉㄧˋ", "ㄧ"], "晚餐": ["ㄨㄢˇ", "ㄘㄢ"], "冠軍": ["ㄍㄨㄢˋ", "ㄐㄩㄣ"], "正式": ["ㄓㄥˋ", "ㄕˋ"], "厲害": ["ㄌㄧˋ", "ㄏㄞˋ"], "撐住": ["ㄔㄥ", "ㄓㄨˋ"], "什麼": ["ㄕㄣˊ", "˙ㄇㄜ"], "怎麼": ["ㄗㄣˇ", "˙ㄇㄜ"], "盤子": ["ㄆㄢˊ", "˙ㄗ"], "帥氣": ["ㄕㄨㄞˋ", "ㄑㄧˋ"], "合起來": ["ㄏㄜˊ", "ㄑㄧˇ", "ㄌㄞˊ"], "起來": ["ㄑㄧˇ", "ㄌㄞˊ"], "葉子": ["ㄧㄝˋ", "˙ㄗ"], "泡泡": ["ㄆㄠˋ", "ㄆㄠˋ"], "鑽頭": ["ㄗㄨㄢˋ", "ㄊㄡˊ"], "圓頭": ["ㄩㄢˊ", "ㄊㄡˊ"], "尖頭": ["ㄐㄧㄢ", "ㄊㄡˊ"], "平頭": ["ㄆㄧㄥˊ", "ㄊㄡˊ"], "積木": ["ㄐㄧ", "ㄇㄨˋ"], "幻影": ["ㄏㄨㄢˋ", "ㄧㄥˇ"], "最終": ["ㄗㄨㄟˋ", "ㄓㄨㄥ"], "對決": ["ㄉㄨㄟˋ", "ㄐㄩㄝˊ"], "熱身": ["ㄖㄜˋ", "ㄕㄣ"], "工坊": ["ㄍㄨㄥ", "ㄈㄤ"], "零件": ["ㄌㄧㄥˊ", "ㄐㄧㄢˋ"], "應該": ["ㄧㄥ", "ㄍㄞ"], "放學": ["ㄈㄤˋ", "ㄒㄩㄝˊ"], "學校": ["ㄒㄩㄝˊ", "ㄒㄧㄠˋ"], "教到": ["ㄐㄧㄠ", "ㄉㄠˋ"], "打開": ["ㄉㄚˇ", "ㄎㄞ"], "猛爪": ["ㄇㄥˇ", "ㄓㄠˇ"], "旋風": ["ㄒㄩㄢˋ", "ㄈㄥ"], "隊長": ["ㄉㄨㄟˋ", "ㄓㄤˇ"], "方塊": ["ㄈㄤ", "ㄎㄨㄞˋ"], "鐵壁": ["ㄊㄧㄝˇ", "ㄅㄧˋ"], "冰刃": ["ㄅㄧㄥ", "ㄖㄣˋ"], "魔王": ["ㄇㄛˊ", "ㄨㄤˊ"], "公平": ["ㄍㄨㄥ", "ㄆㄧㄥˊ"], "滾動": ["ㄍㄨㄣˇ", "ㄉㄨㄥˋ"], "差不多": ["ㄔㄚ", "˙ㄅㄨ", "ㄉㄨㄛ"], "不會": ["ㄅㄨˊ", "ㄏㄨㄟˋ"], "不是": ["ㄅㄨˊ", "ㄕˋ"], "不要": ["ㄅㄨˊ", "ㄧㄠˋ"], "沒有": ["ㄇㄟˊ", "ㄧㄡˇ"], "隨便": ["ㄙㄨㄟˊ", "ㄅㄧㄢˋ"], "塗色": ["ㄊㄨˊ", "ㄙㄜˋ"], "素色": ["ㄙㄨˋ", "ㄙㄜˋ"], "適合": ["ㄕˋ", "ㄏㄜˊ"], "比較": ["ㄅㄧˇ", "ㄐㄧㄠˋ"], "幾點": ["ㄐㄧˇ", "ㄉㄧㄢˇ"], "刷牙": ["ㄕㄨㄚ", "ㄧㄚˊ"], "洗臉": ["ㄒㄧˇ", "ㄌㄧㄢˇ"]},ZYC={"隊": "ㄉㄨㄟˋ", "取": "ㄑㄩˇ", "單": "ㄉㄢ", "功": "ㄍㄨㄥ", "哪": "ㄋㄚˇ", "起": "ㄑㄧˇ", "設": "ㄕㄜˋ", "只": "ㄓˇ", "色": "ㄙㄜˋ", "撞": "ㄓㄨㄤˋ", "海": "ㄏㄞˇ", "獎": "ㄐㄧㄤˇ", "全": "ㄑㄩㄢˊ", "止": "ㄓˇ", "買": "ㄇㄞˇ", "回": "ㄏㄨㄟˊ", "果": "ㄍㄨㄛˇ", "題": "ㄊㄧˊ", "賽": "ㄙㄞˋ", "收": "ㄕㄡ", "鼠": "ㄕㄨˇ", "老": "ㄌㄠˇ", "是": "ㄕˋ", "名": "ㄇㄧㄥˊ", "本": "ㄅㄣˇ", "與": "ㄩˇ", "很": "ㄏㄣˇ", "較": "ㄐㄧㄠˋ", "木": "ㄇㄨˋ", "了": "˙ㄌㄜ", "並": "ㄅㄧㄥˋ", "畫": "ㄏㄨㄚˋ", "事": "ㄕˋ", "請": "ㄑㄧㄥˇ", "黃": "ㄏㄨㄤˊ", "二": "ㄦˋ", "推": "ㄊㄨㄟ", "裝": "ㄓㄨㄤ", "百": "ㄅㄞˇ", "旋": "ㄒㄩㄢˊ", "攻": "ㄍㄨㄥ", "場": "ㄔㄤˇ", "那": "ㄋㄚˋ", "轉": "ㄓㄨㄢˇ", "朵": "ㄉㄨㄛˇ", "最": "ㄗㄨㄟˋ", "扣": "ㄎㄡˋ", "黑": "ㄏㄟ", "刃": "ㄖㄣˋ", "間": "ㄐㄧㄢ", "勝": "ㄕㄥˋ", "完": "ㄨㄢˊ", "力": "ㄌㄧˋ", "要": "ㄧㄠˋ", "猜": "ㄘㄞ", "自": "ㄗˋ", "媽": "ㄇㄚ", "產": "ㄔㄢˇ", "選": "ㄒㄩㄢˇ", "接": "ㄐㄧㄝ", "給": "ㄍㄟˇ", "章": "ㄓㄤ", "電": "ㄉㄧㄢˋ", "公": "ㄍㄨㄥ", "用": "ㄩㄥˋ", "雷": "ㄌㄟˊ", "剩": "ㄕㄥˋ", "順": "ㄕㄨㄣˋ", "序": "ㄒㄩˋ", "文": "ㄨㄣˊ", "午": "ㄨˇ", "位": "ㄨㄟˋ", "樹": "ㄕㄨˋ", "家": "ㄐㄧㄚ", "誰": "ㄕㄨㄟˊ", "連": "ㄌㄧㄢˊ", "內": "ㄋㄟˋ", "等": "ㄉㄥˇ", "糖": "ㄊㄤˊ", "對": "ㄉㄨㄟˋ", "檔": "ㄉㄤˋ", "紅": "ㄏㄨㄥˊ", "數": "ㄕㄨˋ", "在": "ㄗㄞˋ", "齊": "ㄑㄧˊ", "五": "ㄨˇ", "塊": "ㄎㄨㄞˋ", "倍": "ㄅㄟˋ", "愛": "ㄞˋ", "關": "ㄍㄨㄢ", "住": "ㄓㄨˋ", "形": "ㄒㄧㄥˊ", "顏": "ㄧㄢˊ", "候": "ㄏㄡˋ", "鑑": "ㄐㄧㄢˋ", "備": "ㄅㄟˋ", "視": "ㄕˋ", "坊": "ㄈㄤ", "出": "ㄔㄨ", "例": "ㄌㄧˋ", "工": "ㄍㄨㄥ", "發": "ㄈㄚ", "亮": "ㄌㄧㄤˋ", "你": "ㄋㄧˇ", "少": "ㄕㄠˇ", "次": "ㄘˋ", "到": "ㄉㄠˋ", "校": "ㄒㄧㄠˋ", "和": "ㄏㄢˋ", "雙": "ㄕㄨㄤ", "裡": "ㄌㄧˇ", "適": "ㄕˋ", "覺": "ㄐㄩㄝˊ", "洗": "ㄒㄧˇ", "吃": "ㄔ", "浪": "ㄌㄤˋ", "示": "ㄕˋ", "床": "ㄔㄨㄤˊ", "枚": "ㄇㄟˊ", "效": "ㄒㄧㄠˋ", "端": "ㄉㄨㄢ", "八": "ㄅㄚ", "習": "ㄒㄧˊ", "幻": "ㄏㄨㄢˋ", "幾": "ㄐㄧˇ", "漩": "ㄒㄩㄢˊ", "剛": "ㄍㄤ", "來": "ㄌㄞˊ", "贏": "ㄧㄥˊ", "光": "ㄍㄨㄤ", "常": "ㄔㄤˊ", "環": "ㄏㄨㄢˊ", "尖": "ㄐㄧㄢ", "南": "ㄋㄢˊ", "狗": "ㄍㄡˇ", "區": "ㄑㄩ", "書": "ㄕㄨ", "得": "ㄉㄜˊ", "鑽": "ㄗㄨㄢ", "組": "ㄗㄨˇ", "爪": "ㄓㄠˇ", "打": "ㄉㄚˇ", "鴨": "ㄧㄚ", "加": "ㄐㄧㄚ", "格": "ㄍㄜˊ", "放": "ㄈㄤˋ", "還": "ㄏㄞˊ", "手": "ㄕㄡˇ", "軸": "ㄓㄡˊ", "製": "ㄓˋ", "各": "ㄍㄜˋ", "插": "ㄔㄚ", "學": "ㄒㄩㄝˊ", "有": "ㄧㄡˇ", "開": "ㄎㄞ", "徽": "ㄏㄨㄟ", "這": "ㄓㄜˋ", "月": "ㄩㄝˋ", "心": "ㄒㄧㄣ", "先": "ㄒㄧㄢ", "妹": "ㄇㄟˋ", "怎": "ㄗㄣˇ", "身": "ㄕㄣ", "看": "ㄎㄢˋ", "零": "ㄌㄧㄥˊ", "十": "ㄕˊ", "就": "ㄐㄧㄡˋ", "利": "ㄌㄧˋ", "右": "ㄧㄡˋ", "說": "ㄕㄨㄛ", "臉": "ㄌㄧㄢˇ", "擊": "ㄐㄧ", "部": "ㄅㄨˋ", "便": "ㄅㄧㄢˋ", "停": "ㄊㄧㄥˊ", "隨": "ㄙㄨㄟˊ", "度": "ㄉㄨˋ", "麼": "˙ㄇㄜ", "筆": "ㄅㄧˇ", "蛙": "ㄨㄚ", "音": "ㄧㄣ", "顆": "ㄎㄜ", "續": "ㄒㄩˋ", "火": "ㄏㄨㄛˇ", "敗": "ㄅㄞˋ", "另": "ㄌㄧㄥˋ", "幫": "ㄅㄤ", "飛": "ㄈㄟ", "皇": "ㄏㄨㄤˊ", "好": "ㄏㄠˇ", "鿿": "ㄒㄧㄥˋ", "約": "ㄩㄝ", "蘋": "ㄆㄧㄥˊ", "睡": "ㄕㄨㄟˋ", "害": "ㄏㄞˋ", "時": "ㄕˊ", "集": "ㄐㄧˊ", "寫": "ㄒㄧㄝˇ", "特": "ㄊㄜˋ", "隻": "ㄓ", "中": "ㄓㄨㄥ", "平": "ㄆㄧㄥˊ", "影": "ㄧㄥˇ", "金": "ㄐㄧㄣ", "六": "ㄌㄧㄡˋ", "方": "ㄈㄤ", "終": "ㄓㄨㄥ", "俯": "ㄈㄨˇ", "盤": "ㄆㄢˊ", "子": "˙ㄗ", "積": "ㄐㄧ", "塔": "ㄊㄚˇ", "誤": "ㄨˋ", "每": "ㄇㄟˇ", "短": "ㄉㄨㄢˇ", "超": "ㄔㄠ", "注": "ㄓㄨˋ", "七": "ㄑㄧ", "捆": "ㄎㄨㄣˇ", "魔": "ㄇㄛˊ", "已": "ㄧˇ", "根": "ㄍㄣ", "軍": "ㄐㄩㄣ", "具": "ㄐㄩˋ", "動": "ㄉㄨㄥˋ", "且": "ㄑㄧㄝˇ", "花": "ㄏㄨㄚ", "枝": "ㄓ", "左": "ㄗㄨㄛˇ", "現": "ㄒㄧㄢˋ", "牙": "ㄧㄚˊ", "型": "ㄒㄧㄥˊ", "魚": "ㄩˊ", "角": "ㄐㄧㄠˇ", "變": "ㄅㄧㄢˋ", "帥": "ㄕㄨㄞˋ", "都": "ㄉㄡ", "哥": "ㄍㄜ", "決": "ㄐㄩㄝˊ", "使": "ㄕˇ", "泡": "ㄆㄠˋ", "小": "ㄒㄧㄠˇ", "想": "ㄒㄧㄤˇ", "熊": "ㄒㄩㄥˊ", "賺": "ㄓㄨㄢˋ", "座": "ㄗㄨㄛˋ", "閉": "ㄅㄧˋ", "漂": "ㄆㄧㄠ", "早": "ㄗㄠˇ", "九": "ㄐㄧㄡˇ", "會": "ㄏㄨㄟˋ", "計": "ㄐㄧˋ", "己": "ㄐㄧˇ", "可": "ㄎㄜˇ", "猛": "ㄇㄥˇ", "通": "ㄊㄨㄥ", "新": "ㄒㄧㄣ", "雞": "ㄐㄧ", "的": "˙ㄉㄜ", "存": "ㄘㄨㄣˊ", "貼": "ㄊㄧㄝ", "份": "ㄈㄣˋ", "基": "ㄐㄧ", "把": "ㄅㄚˇ", "確": "ㄑㄩㄝˋ", "冰": "ㄅㄧㄥ", "草": "ㄘㄠˇ", "從": "ㄘㄨㄥˊ", "器": "ㄑㄧˋ", "識": "ㄕˊ", "青": "ㄑㄧㄥ", "不": "ㄅㄨˋ", "物": "ㄨˋ", "條": "ㄊㄧㄠˊ", "鈕": "ㄋㄧㄡˇ", "邊": "ㄅㄧㄢ", "風": "ㄈㄥ", "而": "ㄦˊ", "幣": "ㄅㄧˋ", "字": "ㄗˋ", "制": "ㄓˋ", "遠": "ㄩㄢˇ", "過": "ㄍㄨㄛˋ", "件": "ㄐㄧㄢˋ", "又": "ㄧㄡˋ", "厲": "ㄌㄧˋ", "嗎": "˙ㄇㄚ", "法": "ㄈㄚˇ", "滿": "ㄇㄢˇ", "一": "ㄧ", "進": "ㄐㄧㄣˋ", "撐": "ㄔㄥ", "長": "ㄔㄤˊ", "成": "ㄔㄥˊ", "種": "ㄓㄨㄥˇ", "以": "ㄧˇ", "挑": "ㄊㄧㄠ", "尺": "ㄔˇ", "第": "ㄉㄧˋ", "式": "ㄕˋ", "如": "ㄖㄨˊ", "原": "ㄩㄢˊ", "白": "ㄅㄞˊ", "兔": "ㄊㄨˋ", "個": "ㄍㄜˋ", "前": "ㄑㄧㄢˊ", "樣": "ㄧㄤˋ", "同": "ㄊㄨㄥˊ", "鐵": "ㄊㄧㄝˇ", "合": "ㄏㄜˊ", "圖": "ㄊㄨˊ", "生": "ㄕㄥ", "閃": "ㄕㄢˇ", "勵": "ㄌㄧˋ", "貓": "ㄇㄠ", "認": "ㄖㄣˋ", "下": "ㄒㄧㄚˋ", "始": "ㄕˇ", "星": "ㄒㄧㄥ", "比": "ㄅㄧˇ", "戰": "ㄓㄢˋ", "素": "ㄙㄨˋ", "陀": "ㄊㄨㄛˊ", "圓": "ㄩㄢˊ", "複": "ㄈㄨˋ", "大": "ㄉㄚˋ", "沒": "ㄇㄟˊ", "目": "ㄇㄨˋ", "答": "ㄉㄚˊ", "美": "ㄇㄟˇ", "四": "ㄙˋ", "著": "ㄓㄨˋ", "排": "ㄆㄞˊ", "解": "ㄐㄧㄝˇ", "天": "ㄊㄧㄢ", "狀": "ㄓㄨㄤˋ", "什": "ㄕㄣˊ", "錯": "ㄘㄨㄛˋ", "走": "ㄗㄡˇ", "冠": "ㄍㄨㄢ", "綠": "ㄌㄩˋ", "路": "ㄌㄨˋ", "厚": "ㄏㄡˋ", "教": "ㄐㄧㄠˋ", "刷": "ㄕㄨㄚ", "盾": "ㄉㄨㄣˋ", "王": "ㄨㄤˊ", "豬": "ㄓㄨ", "多": "ㄉㄨㄛ", "半": "ㄅㄢˋ", "地": "ㄉㄧˋ", "高": "ㄍㄠ", "三": "ㄙㄢ", "明": "ㄇㄧㄥˊ", "課": "ㄎㄜˋ", "彩": "ㄘㄞˇ", "腳": "ㄐㄧㄠˇ", "強": "ㄑㄧㄤˊ", "洞": "ㄉㄨㄥˋ", "徑": "ㄐㄧㄥˋ", "球": "ㄑㄧㄡˊ", "爸": "ㄅㄚˋ", "重": "ㄓㄨㄥˋ", "越": "ㄩㄝˋ", "再": "ㄗㄞˋ", "量": "ㄌㄧㄤˋ", "疾": "ㄐㄧˊ", "鬥": "ㄉㄡˋ", "頭": "ㄊㄡˊ", "分": "ㄈㄣ", "射": "ㄕㄜˋ", "按": "ㄢˋ", "瓣": "ㄅㄢˋ", "渦": "ㄨㄛ", "後": "ㄏㄡˋ", "正": "ㄓㄥˋ", "紋": "ㄨㄣˊ", "點": "ㄉㄧㄢˇ", "做": "ㄗㄨㄛˋ", "案": "ㄢˋ", "虹": "ㄏㄨㄥˊ", "改": "ㄍㄞˇ", "面": "ㄇㄧㄢˋ", "元": "ㄩㄢˊ", "減": "ㄐㄧㄢˇ", "上": "ㄕㄤˋ", "共": "ㄍㄨㄥˋ", "才": "ㄘㄞˊ", "熱": "ㄖㄜˋ", "滾": "ㄍㄨㄣˇ", "限": "ㄒㄧㄢˋ", "命": "ㄇㄧㄥˋ", "之": "ㄓ", "晶": "ㄐㄧㄥ", "總": "ㄗㄨㄥˇ", "焰": "ㄧㄢˋ", "氣": "ㄑㄧˋ", "印": "ㄧㄣˋ", "餐": "ㄘㄢ", "壁": "ㄅㄧˋ", "鐘": "ㄓㄨㄥ", "螺": "ㄌㄨㄛˊ", "藍": "ㄌㄢˊ", "兩": "ㄌㄧㄤˇ", "晚": "ㄨㄢˇ", "葉": "ㄧㄝˋ", "碼": "ㄇㄚˇ"};/*END*/
+/* ===== 題型產生器：南一一上數學 =====
+   題目物件：{p:題目文字, pic:插圖SVG, opts:[正解,...錯誤], kind:'num'|'txt'|'pic', after:正解說明} */
+const K='#2b2540',KS=`stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function numOpts(ans,lo=0,hi=10,n=3){const s=new Set([ans]);let t=0;while(s.size<n&&t<60){t++;const d=pickOne([-2,-1,1,2,3,-3]);const v=ans+d;if(v>=lo&&v<=hi)s.add(v)}let v=lo;while(s.size<n){if(!s.has(v))s.add(v);v++}return [ans,...[...s].filter(x=>x!==ans)].map(String)}
+/* 小圖示 */
+const ICON={
+ apple:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#ff6b6b" ${KS}/><path d="M0 -11 q1 -6 5 -8" fill="none" ${KS}/><path d="M2 -14 q7 -4 9 1 q-6 3 -9 -1Z" fill="#7bd389" ${KS} stroke-width="1.8"/></g>`,
+ star:(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12 l3.6 7.5 8.2 1.1 -6 5.7 1.5 8.1 -7.3 -4 -7.3 4 1.5 -8.1 -6 -5.7 8.2 -1.1Z" fill="#ffd43b" ${KS}/>`,
+ ball:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#74c0fc" ${KS}/><path d="M-11 0 H11 M0 -11 Q6 0 0 11" fill="none" ${KS} stroke-width="1.8"/></g>`,
+ chick:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#ffe066" ${KS}/><circle cx="-4" cy="-2" r="1.8" fill="${K}"/><circle cx="4" cy="-2" r="1.8" fill="${K}"/><path d="M-3 2 L0 6 L3 2Z" fill="#ff922b" ${KS} stroke-width="1.6"/></g>`,
+ fish:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M6 0 L16 -7 L16 7Z" fill="#4dabf7" ${KS}/><ellipse rx="11" ry="8" fill="#74c0fc" ${KS}/><circle cx="-4" cy="-2" r="1.8" fill="${K}"/></g>`,
+ balloon:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 12 q-3 6 1 12" fill="none" ${KS} stroke-width="1.6"/><ellipse rx="9" ry="12" fill="#f783ac" ${KS}/></g>`,
+ candy:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0 L-15 -6 L-15 6Z M8 0 L15 -6 L15 6Z" fill="#b197fc" ${KS}/><circle r="9" fill="#d0bfff" ${KS}/></g>`};
+const ICN=['apple','star','ball','chick','fish','balloon','candy'];
+const ICN_ZH={apple:'蘋果',star:'星星',ball:'球',chick:'小雞',fish:'魚',balloon:'氣球',candy:'糖果'};
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
+function grid(n,ic,cols=5,x0=20,y0=18,dx=30,dy=30,s=1){let g='';for(let i=0;i<n;i++)g+=ICON[ic](x0+(i%cols)*dx,y0+Math.floor(i/cols)*dy,s);return g}
+function groupPic(n,ic,cols=5){const rows=Math.max(1,Math.ceil(n/cols));return svg(cols*30+10,rows*30+8,grid(n,ic,cols))}
+/* 長條、樹、書 */
+const pencil=(x,y,len,col)=>`<g><rect x="${x}" y="${y-7}" width="${len}" height="14" rx="3" fill="${col}" ${KS}/><path d="M${x+len} ${y-7} L${x+len+14} ${y} L${x+len} ${y+7}Z" fill="#ffe8cc" ${KS}/><path d="M${x+len+9} ${y-2.5} L${x+len+14} ${y} L${x+len+9} ${y+2.5}Z" fill="${K}"/></g>`;
+const COLS=[['#ff6b6b','紅色'],['#4dabf7','藍色'],['#51cf66','綠色'],['#fcc419','黃色']];
+/* 動物排隊 */
+const ANI={rabbit:'兔子',cat:'小貓',dog:'小狗',bear:'小熊',pig:'小豬',frog:'青蛙',duck:'小鴨',mouse:'老鼠'};
+function animal(k,x,y,s=1){const c={rabbit:'#fff',cat:'#ffd8a8',dog:'#e9c49a',bear:'#c08552',pig:'#ffc9d3',frog:'#8ce99a',duck:'#ffe066',mouse:'#ced4da'}[k];let ear='';
+ if(k==='rabbit')ear=`<ellipse cx="-5" cy="-17" rx="3.4" ry="9" fill="${c}" ${KS} stroke-width="2"/><ellipse cx="5" cy="-17" rx="3.4" ry="9" fill="${c}" ${KS} stroke-width="2"/>`;
+ if(k==='cat')ear=`<path d="M-11 -6 L-9 -18 L-2 -10Z M11 -6 L9 -18 L2 -10Z" fill="${c}" ${KS} stroke-width="2"/>`;
+ if(k==='dog')ear=`<ellipse cx="-11" cy="-2" rx="4" ry="8" fill="#a87650" ${KS} stroke-width="2"/><ellipse cx="11" cy="-2" rx="4" ry="8" fill="#a87650" ${KS} stroke-width="2"/>`;
+ if(k==='bear'||k==='mouse')ear=`<circle cx="-9" cy="-10" r="${k==='mouse'?6:5}" fill="${c}" ${KS} stroke-width="2"/><circle cx="9" cy="-10" r="${k==='mouse'?6:5}" fill="${c}" ${KS} stroke-width="2"/>`;
+ if(k==='pig')ear=`<path d="M-10 -8 L-8 -16 L-3 -11Z M10 -8 L8 -16 L3 -11Z" fill="${c}" ${KS} stroke-width="2"/>`;
+ if(k==='frog')ear=`<circle cx="-6" cy="-11" r="5" fill="${c}" ${KS} stroke-width="2"/><circle cx="6" cy="-11" r="5" fill="${c}" ${KS} stroke-width="2"/><circle cx="-6" cy="-11" r="2" fill="${K}"/><circle cx="6" cy="-11" r="2" fill="${K}"/>`;
+ let face=k==='frog'?'':`<circle cx="-4" cy="-2" r="1.8" fill="${K}"/><circle cx="4" cy="-2" r="1.8" fill="${K}"/>`;
+ if(k==='pig')face+=`<ellipse cx="0" cy="4" rx="4" ry="3" fill="#ffa8b8" ${KS} stroke-width="1.6"/>`;if(k==='duck')face+=`<path d="M-4 3 Q0 7 4 3Z" fill="#ff922b" ${KS} stroke-width="1.6"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})">${ear}<circle r="12" fill="${c}" ${KS}/>${face}<path d="M-10 12 Q0 26 10 12" fill="${c}" ${KS} stroke-width="2"/></g>`}
+const aniPic=k=>svg(40,44,animal(k,20,22,1.2));
+/* 形狀 */
+const SHP={circle:'圓形',triangle:'三角形',square:'正方形',rect:'長方形'};
+function shape(k,x,y,s=1,col='#ffd43b'){const t=`transform="translate(${x} ${y}) scale(${s})"`;
+ if(k==='circle')return `<circle ${t} r="14" fill="${col}" ${KS}/>`;if(k==='triangle')return `<path ${t} d="M0 -14 L15 12 L-15 12Z" fill="${col}" ${KS}/>`;
+ if(k==='square')return `<rect ${t} x="-13" y="-13" width="26" height="26" fill="${col}" ${KS}/>`;return `<rect ${t} x="-19" y="-11" width="38" height="22" fill="${col}" ${KS}/>`}
+const shapePic=k=>svg(48,40,shape(k,24,20,1.1,pickOne(['#ffd43b','#74c0fc','#ff8787','#8ce99a'])));
+/* 時鐘 */
+function clock(h,half){const ma=half?180:0,ha=(h%12)*30+(half?15:0);const hand=(a,l,w)=>`<line x1="0" y1="0" x2="${(Math.sin(a*Math.PI/180)*l).toFixed(1)}" y2="${(-Math.cos(a*Math.PI/180)*l).toFixed(1)}" stroke="${K}" stroke-width="${w}" stroke-linecap="round"/>`;
+ let t='';for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;t+=`<text x="${(Math.sin(a)*32).toFixed(1)}" y="${(-Math.cos(a)*32+4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${K}" font-family="sans-serif">${i}</text>`}
+ return svg(100,100,`<g transform="translate(50 50)"><circle r="44" fill="#fff" ${KS} stroke-width="3.4"/>${t}${hand(ha,20,4.6)}${hand(ma,32,3)}<circle r="3.4" fill="#ff6b6b"/></g>`)}
+/* 十根一捆 */
+function bundles(t,o){let g='';for(let i=0;i<t;i++){const x=14+i*30;for(let j=0;j<10;j++)g+=`<rect x="${x+j*2.2}" y="10" width="2" height="44" fill="#f4c67a"/>`;g+=`<rect x="${x-2}" y="10" width="26" height="44" fill="none" ${KS} stroke-width="1.6"/><rect x="${x-3}" y="28" width="28" height="7" fill="#ff6b6b" ${KS} stroke-width="1.6"/>`}
+ for(let j=0;j<o;j++)g+=`<rect x="${20+t*30+j*9}" y="10" width="5" height="44" rx="1.5" fill="#f4c67a" ${KS} stroke-width="1.4"/>`;return svg(20+t*30+o*9+14,64,g)}
+/* ===== 各單元 ===== */
+const UNITS=[
+ {id:'u1',no:1,name:'10以內的數',foe:'數數旋風',foeCol:'#51cf66',gen:[
+  ()=>{const n=R(1,10),ic=pickOne(ICN);return {p:`數一數，有幾個${ICN_ZH[ic]}？`,pic:groupPic(n,ic),opts:numOpts(n,1,10),kind:'num'}},
+  ()=>{const n=R(2,9),ic=pickOne(ICN);const ws=numOpts(n,1,10).map(Number);return {p:`哪一盤是 ${n} 個？`,opts:ws.map(v=>groupPic(v,ic,5)),kind:'pic'}},
+  ()=>{const n=R(1,9);return {p:`${n} 的後面一個數是幾？`,opts:numOpts(n+1,1,10),kind:'num'}},
+  ()=>{const n=R(2,10);return {p:`${n} 的前面一個數是幾？`,opts:numOpts(n-1,0,10),kind:'num'}}]},
+ {id:'u2',no:2,name:'比長短',foe:'長短尺刃',foeCol:'#4dabf7',gen:[
+  ()=>{const c=shuf(COLS).slice(0,3),L=shuf([70,110,150]);const mx=L.indexOf(Math.max(...L));return {p:'哪一枝筆最長？',pic:svg(220,96,c.map((x,i)=>pencil(16,18+i*30,L[i],x[0])).join('')),opts:[c[mx][1],...c.filter((_,i)=>i!==mx).map(x=>x[1])],kind:'txt'}},
+  ()=>{const c=shuf(COLS).slice(0,3),L=shuf([60,100,140]);const mn=L.indexOf(Math.min(...L));return {p:'哪一枝筆最短？',pic:svg(220,96,c.map((x,i)=>pencil(16,18+i*30,L[i],x[0])).join('')),opts:[c[mn][1],...c.filter((_,i)=>i!==mn).map(x=>x[1])],kind:'txt'}},
+  ()=>{const h=shuf([3,5]),c=shuf(COLS).slice(0,2);const t=h[0]>h[1]?0:1;let g='';c.forEach((x,i)=>{for(let j=0;j<h[i];j++)g+=`<rect x="${26+i*62}" y="${80-(j+1)*14}" width="40" height="14" rx="2" fill="${x[0]}" ${KS}/>`});return {p:'哪一座積木塔比較高？',pic:svg(150,86,g+`<path d="M8 80 H142" ${KS}/>`),opts:[c[t][1],c[1-t][1]],kind:'txt'}},
+  ()=>{const th=shuf([8,22]),c=shuf(COLS).slice(0,2);const t=th[0]>th[1]?0:1;return {p:'哪一本書比較厚？',pic:svg(140,70,c.map((x,i)=>`<rect x="${20+i*62}" y="${54-th[i]}" width="46" height="${th[i]}" rx="2" fill="${x[0]}" ${KS}/><path d="M${24+i*62} ${54-th[i]+3} H${62+i*62}" stroke="#fff" stroke-width="2"/>`).join('')),opts:[c[t][1],c[1-t][1]],kind:'txt'}},
+  ()=>({p:'比長短的時候，要怎麼放才公平？',opts:['一端對齊，放在同一個起點','隨便放就可以','放得越遠越好'],kind:'txt'})]},
+ {id:'u3',no:3,name:'順序與多少',foe:'排排隊長',foeCol:'#fcc419',gen:[
+  ()=>{const q=shuf(Object.keys(ANI)).slice(0,6),n=R(1,6);return {p:`從前面數來，第 ${n} 個是誰？（左邊是前面）`,pic:svg(270,50,q.map((k,i)=>animal(k,24+i*44,28,1)).join('')+`<path d="M4 46 H266" ${KS} stroke-width="1.6"/>`),opts:[ANI[q[n-1]],...shuf(q.filter((_,i)=>i!==n-1)).slice(0,2).map(k=>ANI[k])],kind:'txt'}},
+  ()=>{const q=shuf(Object.keys(ANI)).slice(0,6),n=R(1,6);return {p:`${ANI[q[n-1]]}從前面數來排第幾個？`,pic:svg(270,50,q.map((k,i)=>animal(k,24+i*44,28,1)).join('')),opts:numOpts(n,1,6).map(v=>`第 ${v} 個`),kind:'txt'}},
+  ()=>{const a=R(3,8),b=R(3,8),ic=pickOne(ICN),ic2=pickOne(ICN.filter(x=>x!==ic));const ans=a===b?'一樣多':a>b?ICN_ZH[ic]:ICN_ZH[ic2];return {p:'哪一種比較多？',pic:svg(250,74,grid(a,ic,8,20,18,28)+grid(b,ic2,8,20,54,28)),opts:[ans,...['一樣多',ICN_ZH[ic],ICN_ZH[ic2]].filter(x=>x!==ans)],kind:'txt'}},
+  ()=>{let a=R(4,9),b=R(1,a-1);const ic=pickOne(ICN),ic2=pickOne(ICN.filter(x=>x!==ic));return {p:`${ICN_ZH[ic]}比${ICN_ZH[ic2]}多幾個？`,pic:svg(270,74,grid(a,ic,9,20,18,28)+grid(b,ic2,9,20,54,28)),opts:numOpts(a-b,1,8),kind:'num'}},
+  ()=>{const n=R(2,5);return {p:`從前面數來第 ${n} 個，和前面的 ${n} 個，一樣嗎？`,opts:['不一樣：第幾個是一個，幾個是很多個','一樣','都是很多個'],kind:'txt'}}]},
+ {id:'u4',no:4,name:'分與合',foe:'分合雙子',foeCol:'#ff922b',gen:[
+  ()=>{const t=R(2,10),a=R(0,t);return {p:`${t} 可以分成 ${a} 和幾？`,opts:numOpts(t-a,0,10),kind:'num'}},
+  ()=>{const a=R(0,6),b=R(0,10-a);return {p:`${a} 和 ${b} 合起來是幾？`,opts:numOpts(a+b,0,10),kind:'num'}},
+  ()=>{const t=R(4,10),a=R(1,t-1),ic=pickOne(ICN);return {p:`一共有 ${t} 個${ICN_ZH[ic]}，左邊盤子有 ${a} 個，右邊盤子有幾個？`,pic:svg(230,70,`<ellipse cx="58" cy="52" rx="52" ry="12" fill="#f1f3f5" ${KS}/><ellipse cx="172" cy="52" rx="52" ry="12" fill="#f1f3f5" ${KS}/>`+grid(a,ic,4,22,30,24,22,.85)+`<text x="172" y="44" text-anchor="middle" font-size="30" font-weight="700" fill="${K}">?</text>`),opts:numOpts(t-a,0,10),kind:'num'}},
+  ()=>({p:'盤子裡什麼都沒有，是幾個？',pic:svg(120,50,`<ellipse cx="60" cy="30" rx="50" ry="13" fill="#f1f3f5" ${KS}/>`),opts:['0','1','10'],kind:'num'}),
+  ()=>{const a=R(1,9);return {p:`${a} 和幾合起來是 10？`,opts:numOpts(10-a,0,10),kind:'num'}}]},
+ {id:'u5',no:5,name:'認識形狀',foe:'方塊鐵壁',foeCol:'#845ef7',gen:[
+  ()=>{const k=pickOne(Object.keys(SHP));return {p:'這是什麼形狀？',pic:shapePic(k),opts:[SHP[k],...shuf(Object.keys(SHP).filter(x=>x!==k)).slice(0,2).map(x=>SHP[x])],kind:'txt'}},
+  ()=>{const k=pickOne(Object.keys(SHP));return {p:`哪一個是${SHP[k]}？`,opts:[k,...shuf(Object.keys(SHP).filter(x=>x!==k)).slice(0,2)].map(shapePic),kind:'pic'}},
+  ()=>{const k=pickOne(['triangle','circle','square']),n=R(2,6),others=shuf(['triangle','circle','square','rect'].filter(x=>x!==k));let g='',pos=shuf([...Array(10).keys()]);for(let i=0;i<n;i++){const p=pos[i];g+=shape(k,24+(p%5)*44,22+Math.floor(p/5)*40,.8,'#ffd43b')}for(let i=n;i<Math.min(10,n+4);i++){const p=pos[i];g+=shape(others[i%2],24+(p%5)*44,22+Math.floor(p/5)*40,.8,'#a5d8ff')}return {p:`數一數，有幾個${SHP[k]}？`,pic:svg(230,86,g),opts:numOpts(n,1,8),kind:'num'}},
+  ()=>({p:'哪一個推一下會滾動？',opts:[svg(48,40,`<circle cx="24" cy="20" r="14" fill="#ff8787" ${KS}/><path d="M10 20 H38 M24 6 Q30 20 24 34" fill="none" ${KS} stroke-width="1.8"/>`),svg(48,40,`<path d="M8 14 L24 6 L40 14 L40 32 L24 38 L8 32Z M8 14 L24 22 L40 14 M24 22 V38" fill="#ffd43b" ${KS}/>`),svg(48,40,`<path d="M10 34 L24 6 L38 34Z" fill="#8ce99a" ${KS}/>`)],kind:'pic'}),
+  ()=>({p:'哪一個形狀有 3 個角？',opts:['三角形','正方形','圓形'],kind:'txt'})]},
+ {id:'u6',no:6,name:'10以內的加法',foe:'加法火焰',foeCol:'#ff6b6b',gen:[
+  ()=>{const a=R(1,6),b=R(1,10-a),ic=pickOne(ICN);return {p:`${a} 個加 ${b} 個，一共是幾個？`,pic:svg(280,50,grid(a,ic,6,18,25,26)+`<text x="${30+a*26}" y="34" font-size="26" font-weight="700" fill="${K}">+</text>`+grid(b,ic,6,58+a*26,25,26)),opts:numOpts(a+b,1,10),kind:'num'}},
+  ()=>{const a=R(0,9),b=R(0,10-a);return {p:`${a} + ${b} = ?`,opts:numOpts(a+b,0,10),kind:'num',big:1}},
+  ()=>{const a=R(1,9);return {p:`${a} + ? = 10`,opts:numOpts(10-a,0,10),kind:'num',big:1}},
+  ()=>{const a=R(1,5),b=R(1,10-a),k=pickOne(['chick','duck','rabbit']);return {p:`草地上有 ${a} 隻${ANI[k]||ICN_ZH[k]}，又來了 ${b} 隻，現在一共有幾隻？`,pic:svg(260,52,[...Array(a)].map((_,i)=>k==='chick'?ICON.chick(18+i*24,28):animal(k,18+i*26,28,.9)).join('')),opts:numOpts(a+b,1,10),kind:'num'}},
+  ()=>{const a=R(0,10);return {p:`${a} + 0 = ?`,opts:numOpts(a,0,10),kind:'num',big:1}}]},
+ {id:'u7',no:7,name:'10以內的減法',foe:'減法冰刃',foeCol:'#3bc9db',gen:[
+  ()=>{const a=R(3,10),b=R(1,a-1);let g='';for(let i=0;i<a;i++){g+=ICON.balloon(18+i*24,24,1);if(i>=a-b)g+=`<path d="M${8+i*24} 12 L${28+i*24} 36 M${28+i*24} 12 L${8+i*24} 36" stroke="#e03131" stroke-width="3" stroke-linecap="round"/>`}return {p:`有 ${a} 個氣球，飛走了 ${b} 個，還剩幾個？`,pic:svg(Math.max(120,a*24+12),56,g),opts:numOpts(a-b,0,10),kind:'num'}},
+  ()=>{const a=R(1,10),b=R(0,a);return {p:`${a} − ${b} = ?`,opts:numOpts(a-b,0,10),kind:'num',big:1}},
+  ()=>{const a=R(0,10);return pickOne([{p:`${a} − 0 = ?`,opts:numOpts(a,0,10),kind:'num',big:1},{p:`${a} − ${a} = ?`,opts:numOpts(0,0,10),kind:'num',big:1}])},
+  ()=>{const a=R(4,10),b=R(1,a-1);return {p:`哥哥有 ${a} 顆糖果，給了妹妹 ${b} 顆，哥哥還有幾顆？`,pic:groupPic(a,'candy',5),opts:numOpts(a-b,0,10),kind:'num'}},
+  ()=>{const a=R(1,6),b=R(1,10-a),c=R(1,a+b);return {p:`${a} + ${b} − ${c} = ?`,opts:numOpts(a+b-c,0,10),kind:'num',big:1}}]},
+ {id:'u8',no:8,name:'30以內的數',foe:'三十閃電',foeCol:'#f59f00',gen:[
+  ()=>{const t=R(1,2),o=R(0,9);return {p:'一捆是 10 根，一共有幾根？',pic:bundles(t,o),opts:numOpts(t*10+o,10,30),kind:'num'}},
+  ()=>{const n=R(11,27);return {p:`${n}、${n+1}、？、${n+3}`,opts:numOpts(n+2,10,30),kind:'num',big:1}},
+  ()=>{let a=R(10,30),b=R(10,30);while(b===a)b=R(10,30);return {p:'哪一個數比較大？',opts:[String(Math.max(a,b)),String(Math.min(a,b))],kind:'num'}},
+  ()=>{const t=R(1,2),o=R(0,9);return {p:`${t} 個十和 ${o} 個一是多少？`,opts:numOpts(t*10+o,10,30),kind:'num'}},
+  ()=>{const n=R(11,29);return pickOne([{p:`比 ${n} 多 1 是多少？`,opts:numOpts(n+1,10,30),kind:'num'},{p:`比 ${n} 少 1 是多少？`,opts:numOpts(n-1,10,30),kind:'num'}])}]},
+ {id:'u9',no:9,name:'時間',foe:'時鐘幻影',foeCol:'#cc5de8',gen:[
+  ()=>{const h=R(1,12);return {p:'時鐘上是幾點？',pic:clock(h,0),opts:[`${h} 點`,`${h} 點半`,`${h%12+1} 點`],kind:'txt'}},
+  ()=>{const h=R(1,12);return {p:'時鐘上是幾點？',pic:clock(h,1),opts:[`${h} 點半`,`${h} 點`,`${h%12+1} 點半`],kind:'txt'}},
+  ()=>pickOne([{p:'早上 7 點起床，是上午還是下午？',opts:['上午','下午','晚上'],kind:'txt'},{p:'下午 3 點放學，那時候是白天還是晚上？',opts:['白天','晚上'],kind:'txt'},{p:'晚上 9 點要做什麼比較適合？',opts:['睡覺','上學','吃早餐'],kind:'txt'},{p:'中午 12 點，通常在做什麼？',opts:['吃午餐','吃早餐','睡覺'],kind:'txt'}]),
+  ()=>pickOne([{p:'哪一件事最先做？',opts:['起床','上學','吃晚餐'],kind:'txt'},{p:'哪一件事最後做？',opts:['睡覺','刷牙洗臉','吃早餐'],kind:'txt'},{p:'放學回家後，接著做什麼比較適合？',opts:['寫功課','起床','吃早餐'],kind:'txt'}]),
+  ()=>{const h=R(1,11);return {p:`${h} 點再過 1 小時，是幾點？`,opts:[`${h+1} 點`,`${h} 點半`,`${h===1?12:h-1} 點`],kind:'txt'}}]}];
+const BOSS={id:'boss',no:10,name:'總複習',foe:'黑洞魔王',foeCol:'#343a40'};
+/* 一場對戰的題目：第 1 戰只出前兩種題型，第 2 戰多一種，第 3 戰全部 */
+function genQ(U,battle){if(U.id==='boss'){const us=UNITS.filter(u=>unitOpen(u));const u=pickOne(us);return u.gen[R(0,u.gen.length-1)]()}
+ const n=U.gen.length,lim=battle===1?Math.min(2,n):battle===2?Math.min(n,4):n;return U.gen[R(0,lim-1)]()}
+
+/* ===== 陀螺零件 ===== */
+const PARTS={
+ ring:{name:'攻擊環',list:{basic:'基本環',star:'星星刃',blade:'旋風刃',claw:'猛爪環',shield:'鐵壁盾',flame:'火焰環',bolt:'閃電環',wave:'海浪環',crown:'皇冠環',petal:'花瓣環',gold:'黃金魔王環'}},
+ disc:{name:'重心盤',list:{plain:'素色盤',dots:'點點盤',stripe:'條紋盤',heart:'愛心盤',star:'星星盤',swirl:'漩渦盤',moon:'月亮盤',flower:'花朵盤',check:'格子盤',spark:'閃光盤'}},
+ tip:{name:'軸心',list:{sharp:'尖頭軸',flat:'平頭軸',ball:'圓頭軸',drill:'鑽頭軸'}},
+ aura:{name:'特效',list:{none:'沒有特效',wind:'疾風',leaf:'葉子旋風',fire:'火焰',ice:'冰晶',thunder:'雷電',starry:'星光',hole:'黑洞',heart:'愛心泡泡',rainbow:'彩虹'}}};
+/* 每單元三戰的獎勵，魔王另給 */
+const REWARD={u1:[['ring','star'],['disc','dots'],['tip','flat']],u2:[['ring','blade'],['disc','stripe'],['aura','wind']],u3:[['ring','claw'],['disc','heart'],['tip','ball']],u4:[['ring','shield'],['disc','star'],['aura','leaf']],u5:[['ring','flame'],['disc','swirl'],['tip','drill']],u6:[['ring','bolt'],['disc','moon'],['aura','fire']],u7:[['ring','wave'],['disc','flower'],['aura','ice']],u8:[['ring','crown'],['disc','check'],['aura','thunder']],u9:[['ring','petal'],['disc','spark'],['aura','starry']],boss:[['ring','gold'],['aura','hole'],['disc','spark']]};
+const SHOP=[['aura','heart',120],['aura','rainbow',200]];
+const COLORS=['#ff6b6b','#ff922b','#fcc419','#51cf66','#22b8cf','#4dabf7','#845ef7','#f783ac','#adb5bd','#343a40'];
+const EMB={star:'星星',heart:'愛心',bolt:'閃電',flame:'火焰',moon:'月亮',paw:'腳印'};
+/* 畫陀螺（俯視圖，中心在 0,0，半徑約 46） */
+function ringPath(k){const pts=(n,ro,ri,rot=0)=>{let d='';for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=(i*Math.PI/n)+rot;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}return d+'Z'};
+ const sw=(n,ro,ri)=>{let d='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=a+Math.PI/n;d+=`${i?'L':'M'}${(Math.cos(a)*ri).toFixed(1)} ${(Math.sin(a)*ri).toFixed(1)} Q${(Math.cos(a+.25)*ro*1.08).toFixed(1)} ${(Math.sin(a+.25)*ro*1.08).toFixed(1)} ${(Math.cos(b)*ri).toFixed(1)} ${(Math.sin(b)*ri).toFixed(1)}`}return d+'Z'};
+ return {basic:'M0 -42 A42 42 0 1 1 0 42 A42 42 0 1 1 0 -42Z',star:pts(5,48,34,-Math.PI/2),blade:sw(4,52,32),claw:sw(6,48,34),shield:pts(8,46,40),flame:sw(8,50,36),bolt:pts(6,50,32),wave:sw(10,46,38),crown:pts(7,50,38,-Math.PI/2),petal:sw(5,50,30),gold:pts(10,52,40)}[k]||'M0 -42 A42 42 0 1 1 0 42 A42 42 0 1 1 0 -42Z'}
+function discFill(k,c){const w='#ffffffb0';let g='';
+ if(k==='dots')g=[[0,-18],[16,-8],[10,14],[-10,14],[-16,-8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${w}"/>`).join('');
+ if(k==='stripe')g=`<path d="M-26 -10 H26 M-28 2 H28 M-24 14 H24" stroke="${w}" stroke-width="5"/>`;
+ if(k==='heart')g=[0,120,240].map(a=>`<path transform="rotate(${a}) translate(0 -18) scale(.7)" d="M0 6 C-9 -1 -6 -9 0 -4 C6 -9 9 -1 0 6Z" fill="${w}"/>`).join('');
+ if(k==='star')g=[0,72,144,216,288].map(a=>`<path transform="rotate(${a}) translate(0 -19) scale(.45)" d="M0 -12 l3.6 7.5 8.2 1.1 -6 5.7 1.5 8.1 -7.3 -4 -7.3 4 1.5 -8.1 -6 -5.7 8.2 -1.1Z" fill="${w}"/>`).join('');
+ if(k==='swirl')g=`<path d="M0 0 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -20 0 a16 16 0 1 1 32 0 a22 22 0 1 1 -44 0" fill="none" stroke="${w}" stroke-width="3.4"/>`;
+ if(k==='moon')g=`<path d="M8 -20 A20 20 0 1 0 8 20 A15 15 0 1 1 8 -20Z" fill="${w}"/>`;
+ if(k==='flower')g=[0,60,120,180,240,300].map(a=>`<ellipse transform="rotate(${a}) translate(0 -17)" rx="5" ry="8" fill="${w}"/>`).join('');
+ if(k==='check')g=`<path d="M-20 -20 h10 v10 h-10Z M0 -20 h10 v10 h-10Z M-10 -10 h10 v10 h-10Z M10 -10 h10 v10 h-10Z M-20 0 h10 v10 h-10Z M0 0 h10 v10 h-10Z M-10 10 h10 v10 h-10Z M10 10 h10 v10 h-10Z" fill="${w}"/>`;
+ if(k==='spark')g=[0,45,90,135].map(a=>`<path transform="rotate(${a})" d="M0 -26 L3 -6 L0 0 L-3 -6Z M0 26 L3 6 L0 0 L-3 6Z" fill="${w}"/>`).join('');
+ return g}
+function embPath(k){return {star:'M0 -9 l2.7 5.6 6.1 .9 -4.4 4.3 1 6 -5.4 -2.9 -5.4 2.9 1 -6 -4.4 -4.3 6.1 -.9Z',heart:'M0 7 C-10 -1 -7 -10 0 -5 C7 -10 10 -1 0 7Z',bolt:'M2 -10 L-6 2 L-1 2 L-3 10 L6 -3 L1 -3Z',flame:'M0 -10 Q8 -2 5 5 Q3 10 0 10 Q-3 10 -5 5 Q-8 -2 0 -10Z',moon:'M3 -9 A9 9 0 1 0 3 9 A7 7 0 1 1 3 -9Z',paw:'M0 2 Q-6 2 -6 7 Q-6 10 0 9 Q6 10 6 7 Q6 2 0 2Z M-6 -2 a2.4 3 0 1 0 .1 0Z M-2 -6 a2.4 3 0 1 0 .1 0Z M3 -6 a2.4 3 0 1 0 .1 0Z M7 -2 a2.4 3 0 1 0 .1 0Z'}[k]||''}
+function auraSVG(k){if(!k||k==='none')return '';const C={wind:'#a5d8ff',leaf:'#8ce99a',fire:'#ff922b',ice:'#99e9f2',thunder:'#ffe066',starry:'#ffd43b',hole:'#5f3dc4',heart:'#faa2c1',rainbow:'url(#rbw)'}[k];
+ return `<g class="aura">${k==='rainbow'?'<defs><linearGradient id="rbw"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".33" stop-color="#ffd43b"/><stop offset=".66" stop-color="#51cf66"/><stop offset="1" stop-color="#4dabf7"/></linearGradient></defs>':''}<circle r="58" fill="none" stroke="${C}" stroke-width="7" stroke-dasharray="${k==='thunder'?'4 10':k==='starry'||k==='heart'?'2 14':'18 10'}" stroke-linecap="round" opacity=".9"/><circle r="64" fill="none" stroke="${C}" stroke-width="3" stroke-dasharray="6 16" opacity=".6"/></g>`}
+function topSVG(T,opt={}){const c=T.color||'#4dabf7',c2=T.color2||'#ffd43b';const tip={sharp:'#e9ecef',flat:'#ced4da',ball:'#ffec99',drill:'#ffc078'}[T.tip]||'#e9ecef';
+ const spin=`<g class="spinme">${auraSVG(T.aura)}<path d="${ringPath(T.ring)}" fill="${c}" ${KS} stroke-width="3"/><path d="${ringPath(T.ring)}" fill="none" stroke="#ffffff66" stroke-width="2" transform="scale(.86)"/><circle r="30" fill="${c2}" ${KS} stroke-width="3"/>${discFill(T.disc,c2)}</g>`;
+ const center=`<circle r="14" fill="${tip}" ${KS} stroke-width="2.6"/><path d="${embPath(T.emb||'star')}" fill="${c}" ${KS} stroke-width="1.4"/>`;
+ return `<svg viewBox="-70 -70 140 140" class="top ${opt.cls||''}" aria-hidden="true">${spin}${center}</svg>`}
+function foeTop(U,cls=''){const i=Math.max(0,UNITS.indexOf(U));const ring=['claw','blade','shield','star','bolt','flame','wave','crown','petal'][i]||'gold';
+ return topSVG({ring,disc:['dots','stripe','check','heart','swirl','spark','flower','moon','star'][i]||'swirl',color:U.foeCol,color2:U.id==='boss'?'#5f3dc4':'#fff4e6',tip:'sharp',aura:U.id==='boss'?'hole':'none',emb:['bolt','flame','paw','moon','star','flame','bolt','star','moon'][i]||'bolt'},{cls})}
+/* ===== 存檔 ===== */
+const COIN=`<svg class="coin" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="#ffd43b" stroke="#2b2540" stroke-width="2"/><path d="M0 -5 L1.6 -1.6 5 0 1.6 1.6 0 5 -1.6 1.6 -5 0 -1.6 -1.6Z" fill="#fff3bf"/></svg>`;
+const KEY='leiagame2-save',PFX='LEIA2-';
+const fresh=()=>({created:false,name:'',top:{ring:'basic',disc:'plain',tip:'sharp',aura:'none',color:'#4dabf7',color2:'#ffd43b',emb:'star'},owned:{ring:['basic'],disc:['plain'],tip:['sharp'],aura:['none']},coins:0,wins:{},st:{ok:0,combo:0,best:0,perfect:0,battles:0},wrong:{},unlock89:false,medals:{}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const unitOpen=U=>U.no<=7||S.unlock89;
+const won=(id,b)=>((S.wins[id]||[])[b-1]||0)>0;
+const unitDone=U=>won(U.id,3);
+const bossOpen=()=>UNITS.every(unitDone);
+/* ===== 小工具 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let AC=null;function tone(fs,d=.1){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,AC.currentTime+i*d);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*d+d*1.6);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*d);o.stop(AC.currentTime+i*d+d*1.8)})}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
+function overlay(h){closeOv();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box">${h}</div>`;document.body.append(o);zyAll(o)}
+function closeOv(){document.querySelectorAll('.ov').forEach(x=>x.remove())}
+/* ===== 注音：把畫面上的中文自動加上注音 ===== */
+const isHan=c=>/[一-鿿]/.test(c);
+function zcell(c,z){if(!z)return esc(c);let lt='',t='',b=z;if(b[0]==='˙'){lt='˙';b=b.slice(1)}const m=b.match(/[ˊˇˋ]$/);if(m){t=m[0];b=b.slice(0,-1)}
+ return `<span class="zc"><span class="h">${esc(c)}</span><span class="bp"><span class="sy">${lt?'<i class="lt">˙</i>':''}${[...b].map(y=>`<i>${y}</i>`).join('')}</span>${t?`<b class="tn">${t}</b>`:''}</span></span>`}
+function zyRun(r){if(ZYR[r])return ZYR[r];const out=[];let i=0;while(i<r.length){let hit=0;for(let L=Math.min(8,r.length-i);L>1;L--){const s=r.substr(i,L);if(ZYR[s]){out.push(...ZYR[s]);i+=L;hit=1;break}}if(!hit){out.push(ZYC[r[i]]||'');i++}}return out}
+function zyText(t){return t.replace(/[一-鿿]+/g,r=>{const z=zyRun(r);return [...r].map((c,i)=>zcell(c,z[i])).join('')})}
+function zyAll(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!/[一-鿿]/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;let p=n.parentNode;while(p&&p!==root){if(p.nodeName==='svg'||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA'||(p.classList&&(p.classList.contains('zc')||p.classList.contains('nz'))))return NodeFilter.FILTER_REJECT;p=p.parentNode}return NodeFilter.FILTER_ACCEPT}});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{const s=document.createElement('span');s.innerHTML=zyText(esc(n.nodeValue).replace(/&amp;/g,'&'));n.replaceWith(...s.childNodes)})}
+/* ===== 畫面 ===== */
+let view='map',B=null,workTab='ring',parentOpen=false,bkCode='',bkMsg='';
+function go(v){view=v;B=v==='battle'?B:null;render();scrollTo(0,0)}
+function render(){
+ if(!S.created)view='create';
+ $('#top').innerHTML=view==='create'?'':`<div class="me">${topSVG(S.top,{cls:'mini'})}<b class="nz">${esc(S.name||'')}</b></div><div class="coins">${COIN} ${S.coins}</div><nav class="nav"><button class="${view==='map'?'on':''}" data-act="map">對戰之路</button><button class="${view==='work'?'on':''}" data-act="work">陀螺工坊</button><button class="${view==='dex'?'on':''}" data-act="dex">圖鑑</button></nav>`;
+ $('#app').innerHTML=view==='create'?createHTML():view==='battle'?battleHTML():view==='work'?workHTML():view==='dex'?dexHTML():mapHTML();
+ zyAll($('#top'));zyAll($('#app'))}
+function createHTML(){return `<div class="create"><h1>設計你的戰鬥陀螺</h1><p class="sub">幫你的陀螺取一個帥氣的名字，選好顏色，就可以開始對戰！</p>
+ <div class="cpv">${topSVG(S.top,{cls:'big'})}</div>
+ <div class="row"><div class="rl">陀螺的名字</div><input id="nm" class="nz" maxlength="8" value="${esc(S.name)}" placeholder="例如：閃電星" autocomplete="off"></div>
+ ${colorRow('攻擊環顏色','color')}${colorRow('重心盤顏色','color2')}
+ <div class="row"><div class="rl">中心圖案</div><div class="chips">${Object.entries(EMB).map(([k,n])=>`<button class="chip ${S.top.emb===k?'on':''}" data-act="emb" data-k="${k}">${n}</button>`).join('')}</div></div>
+ <button class="go big" data-act="made">發射！開始對戰</button></div>`}
+function colorRow(lab,key){return `<div class="row"><div class="rl">${lab}</div><div class="chips">${COLORS.map(c=>`<button class="sw ${S.top[key]===c?'on':''}" style="background:${c}" data-act="col" data-k="${key}" data-v="${c}" aria-label="顏色"></button>`).join('')}</div></div>`}
+function mapHTML(){const list=UNITS.concat([BOSS]);
+ return `<div class="hero">${topSVG(S.top,{cls:'big spin'})}<div><h1>對戰之路</h1><p class="sub">每一位對手都要打三場。答對題目，你的陀螺就會撞擊對手！把對手的旋轉力打到 0 就贏了。</p></div></div>
+ <div class="road">${list.map((U,i)=>{const isB=U.id==='boss',open=isB?bossOpen():unitOpen(U)&&(i===0||UNITS[i-1]&&won(UNITS[i-1].id,1)||won(U.id,1)),ws=[1,2,3].map(b=>won(U.id,b));
+  return `<button class="foe ${open?'':'lock'} ${isB?'boss':''}" data-act="pick" data-u="${U.id}" ${open?'':'aria-disabled="true"'}><div class="fv">${foeTop(U,open?'spin slow':'')}</div><div class="ft"><small>${isB?'最終對決':'第 '+U.no+' 單元'}　${U.name}</small><b>${U.foe}</b><span class="wins nz">${ws.map((w,k)=>`<i class="${w?'on':''}">${w?'✓':k+1}</i>`).join('')}</span>${!open?`<em>${isB?'打贏全部九位對手的第三場後開放':!unitOpen(U)?'學校還沒教到，等爸爸媽媽打開':'先打贏前一位對手的第一場'}</em>`:''}</div></button>`}).join('')}</div>`}
+function pickHTML(U){return `<h2>${U.id==='boss'?'最終對決':'第 '+U.no+' 單元'}：${U.foe}</h2><div class="pfoe">${foeTop(U,'spin')}</div><p>${U.name}</p><div class="btns col">${[1,2,3].map(b=>{const open=b===1||won(U.id,b-1);const r=REWARD[U.id][b-1];return `<button class="go ${won(U.id,b)?'w':''}" data-act="fight" data-u="${U.id}" data-b="${b}" ${open?'':'disabled'}>第 ${b} 場　${b===1?'熱身賽':b===2?'正式賽':'冠軍賽'}<small>${open?`旋轉力 ${HP[b-1]}・獎勵：${PARTS[r[0]].list[r[1]]}${won(U.id,b)?'（已得到）':''}`:'先打贏前一場'}</small></button>`}).join('')}<button class="go w" data-act="close">關閉</button></div>`}
+const HP=[5,7,9];
+/* ===== 對戰 ===== */
+function startBattle(uid,b){const U=uid==='boss'?BOSS:UNITS.find(u=>u.id===uid);B={U,b,hp:HP[b-1]+(uid==='boss'?3:0),max:HP[b-1]+(uid==='boss'?3:0),q:null,miss:0,mist:0,redo:[],hits:0,stage:'launch',power:0,bonus:0,earned:0};view='battle';render();scrollTo(0,0);launchLoop()}
+let LT=null;function launchLoop(){clearInterval(LT);let t=0;LT=setInterval(()=>{if(!B||B.stage!=='launch'){clearInterval(LT);return}t+=.06;B.power=Math.round((Math.sin(t*2.2)*.5+.5)*100);const bar=$('#pw i');if(bar)bar.style.width=B.power+'%'},40)}
+function nextQ(){if(B.redo.length&&B.hp<=B.redo.length+0){B.q=Object.assign(B.redo.shift(),{re:1})}else if(B.redo.length&&Math.random()<.3){B.q=Object.assign(B.redo.shift(),{re:1})}else B.q=genQ(B.U,B.b);B.miss=0;B.order=shuf(B.q.opts.map((o,k)=>({o,k})));B.bad=new Set()}
+function battleHTML(){const U=B.U;
+ const arena=`<div class="arena ${B.stage}"><div class="hpb me"><b class="nz">${esc(S.name)}</b><span>旋轉中</span></div><div class="hpb foe"><b>${U.foe}</b><div class="bar"><i style="width:${B.hp/B.max*100}%"></i></div><span>旋轉力 ${B.hp}</span></div>
+  <div class="stadium"><div class="pl" id="pl">${topSVG(S.top,{cls:'spin'})}</div><div class="op" id="op">${foeTop(U,'spin')}</div></div></div>`;
+ if(B.stage==='launch')return `<div class="bh"><button class="back" data-act="map">← 對戰之路</button><b>${U.foe}　第 ${B.b} 場</b></div>${arena}<div class="launch"><p class="big">按下「發射」！力量條越滿，第一擊越強！</p><div class="pw" id="pw"><i></i></div><button class="go huge" data-act="launch">發射！</button></div>`;
+ const q=B.q;const opts=B.order.map(({o,k})=>`<button class="opt ${q.kind}${q.kind==='txt'&&o.length>6?' long':''} ${B.bad.has(k)?'no':''}" data-act="ans" data-k="${k}" ${B.bad.has(k)?'disabled':''}>${q.kind==='pic'?o:esc(o)}</button>`).join('');
+ return `<div class="bh"><button class="back" data-act="map">← 對戰之路</button><b>${U.foe}　第 ${B.b} 場</b></div>${arena}
+ <div class="q">${q.re?'<div class="redo">再挑戰：剛剛這題是猜的，這次要一次答對！</div>':''}<div class="qp ${q.big?'big':''}">${esc(q.p)}</div>${q.pic?`<div class="qpic">${q.pic}</div>`:''}<div class="opts ${q.kind} ${q.kind==='txt'&&q.opts.some(o=>o.length>6)?'lst':''}">${opts}</div></div>`}
+function fx(t,cls=''){const a=$('.stadium');if(!a)return;const d=document.createElement('div');d.className='fx '+cls;d.textContent=t;a.append(d);zyAll(d);setTimeout(()=>d.remove(),1300)}
+function hit(dmg){const pl=$('#pl'),op=$('#op');pl.classList.remove('dash');void pl.offsetWidth;pl.classList.add('dash');setTimeout(()=>{op.classList.remove('hurt');void op.offsetWidth;op.classList.add('hurt');const sp=document.createElement('div');sp.className='spark';$('.stadium').append(sp);setTimeout(()=>sp.remove(),600)},260);
+ B.hp=Math.max(0,B.hp-dmg);setTimeout(()=>{const bar=$('.hpb.foe .bar i');if(bar)bar.style.width=B.hp/B.max*100+'%';const sp=$('.hpb.foe span');if(sp){sp.innerHTML='';sp.textContent='旋轉力 '+B.hp;zyAll(sp)}},300)}
+function answer(k,btn){if(B.lock)return;const q=B.q;
+ if(k===0){B.lock=1;btn.classList.add('ok');const first=!B.miss;
+  if(first){let dmg=1+(B.bonus?1:0);B.bonus=0;let hold=0;if(B.redo.length&&B.hp-dmg<=0){dmg=Math.max(0,B.hp-1);hold=1}hit(dmg);if(hold)setTimeout(()=>fx('對手撐住了！還有再挑戰的題目','soft'),500);S.st.ok++;S.st.combo++;S.st.best=Math.max(S.st.best,S.st.combo);const c=q.re?4:5;S.coins+=c;B.earned+=c;tone([660,880,1320],.08);fx(dmg>1?'超強撞擊！':pickOne(['撞擊！','命中！','漂亮！','好厲害！']))}
+  else{S.st.combo=0;B.redo.push(Object.assign({},q,{re:0}));S.coins+=1;B.earned+=1;tone([523,659],.1);fx('答對了！等一下再挑戰一次','soft');const k0=JSON.stringify([q.p]);S.wrong[q.p]=(S.wrong[q.p]||0)+1}
+  save();setTimeout(()=>{B.lock=0;if(B.hp<=0){win()}else{nextQ();render()}},first?1150:1500)}
+ else{B.miss++;B.mist++;B.bad.add(k);btn.classList.add('no');btn.disabled=true;tone([300,220],.14);const pl=$('#pl');pl.classList.remove('wob');void pl.offsetWidth;pl.classList.add('wob');fx('再想一想！','soft')}}
+function win(){const U=B.U,b=B.b;const arr=S.wins[U.id]||[0,0,0];const first=!arr[b-1];arr[b-1]=(arr[b-1]||0)+1;S.wins[U.id]=arr;S.st.battles++;if(!B.mist)S.st.perfect++;
+ let got='';if(first){const [t,k]=REWARD[U.id][b-1];if(!S.owned[t].includes(k)){S.owned[t].push(k)}got=`<div class="reward">${partIcon(t,k)}<b>得到新零件：${PARTS[t].list[k]}</b><small>${PARTS[t].name}</small></div>`}
+ const bonus=first?[20,30,40][b-1]:10;S.coins+=bonus;B.earned+=bonus;save();const nm=checkMedals();
+ const op=$('#op');if(op)op.classList.add('down');tone([523,659,784,1046,1318],.13);
+ setTimeout(()=>overlay(`<div class="winbig">勝利！</div><div class="pfoe">${topSVG(S.top,{cls:'spin'})}</div><p>${esc(U.foe)}停止旋轉了！${!B.mist?'<br>每一題都一次答對，完美勝利！':''}<br>這場賺到 ${COIN} ${B.earned}</p>${got}${nm.map(m=>`<div class="reward">${badge(m.icon,true)}<b>得到徽章：${m.name}</b></div>`).join('')}<div class="btns">${b<3?`<button class="go" data-act="fight" data-u="${U.id}" data-b="${b+1}">下一場</button>`:''}<button class="go w" data-act="fight" data-u="${U.id}" data-b="${b}">再打一次</button><button class="go b" data-act="map">回對戰之路</button></div>`),900)}
+/* ===== 陀螺工坊 ===== */
+function partIcon(t,k){const T=Object.assign({},S.top,{[t]:k});if(t==='tip')return `<div class="pi">${topSVG(Object.assign({},S.top,{tip:k}),{cls:''})}</div>`;return `<div class="pi">${topSVG(T)}</div>`}
+function workHTML(){const T=S.top;return `<h1>陀螺工坊</h1><p class="sub">打贏對手會得到新零件，在這裡組合出你最強的陀螺！</p>
+ <div class="work"><div class="wpv">${topSVG(T,{cls:'big spin'})}<b class="nz">${esc(S.name)}</b><small>${PARTS.ring.list[T.ring]}・${PARTS.disc.list[T.disc]}・${PARTS.tip.list[T.tip]}・${PARTS.aura.list[T.aura]}</small></div>
+ <div><div class="tabs">${Object.entries(PARTS).map(([t,p])=>`<button class="${workTab===t?'on':''}" data-act="wtab" data-t="${t}">${p.name}</button>`).join('')}<button class="${workTab==='paint'?'on':''}" data-act="wtab" data-t="paint">顏色</button></div>
+ ${workTab==='paint'?`${colorRow('攻擊環顏色','color')}${colorRow('重心盤顏色','color2')}<div class="row"><div class="rl">中心圖案</div><div class="chips">${Object.entries(EMB).map(([k,n])=>`<button class="chip ${T.emb===k?'on':''}" data-act="emb" data-k="${k}">${n}</button>`).join('')}</div></div><div class="row"><div class="rl">陀螺的名字</div><input id="nm2" class="nz" maxlength="8" value="${esc(S.name)}"><button class="go w" data-act="rename">改名字</button></div>`:
+ `<div class="parts">${Object.entries(PARTS[workTab].list).map(([k,n])=>{const own=S.owned[workTab].includes(k),on=T[workTab]===k,sh=SHOP.find(x=>x[0]===workTab&&x[1]===k),src=Object.entries(REWARD).find(([u,a])=>a.some(([t,kk])=>t===workTab&&kk===k));
+  const how=src?(src[0]==='boss'?'打贏黑洞魔王':`打贏${UNITS.find(u=>u.id===src[0]).foe}第 ${REWARD[src[0]].findIndex(([t,kk])=>t===workTab&&kk===k)+1} 場`):'';
+  return `<div class="part ${on?'on':''} ${own?'':'locked'}">${own?partIcon(workTab,k):`<div class="pi q">？</div>`}<b>${n}</b>${on?'<span class="tag">使用中</span>':own?`<button class="go sm" data-act="equip" data-t="${workTab}" data-k="${k}">裝上</button>`:sh?`<button class="go sm" data-act="buy" data-t="${workTab}" data-k="${k}" ${S.coins>=sh[2]?'':'disabled'}>${COIN} ${sh[2]} 買</button>`:`<small>${how}</small>`}</div>`}).join('')}</div>`}</div></div>`}
+/* ===== 圖鑑與徽章 ===== */
+const MEDALS=[{id:'w1',icon:'勝',name:'第一場勝利',test:()=>S.st.battles>=1},{id:'p1',icon:'滿',name:'完美勝利',test:()=>S.st.perfect>=1},{id:'c10',icon:'連',name:'連續答對 10 題',test:()=>S.st.best>=10},{id:'ok100',icon:'百',name:'答對 100 題',test:()=>S.st.ok>=100},{id:'parts10',icon:'件',name:'收集 10 個零件',test:()=>Object.values(S.owned).flat().length>=14},{id:'all7',icon:'七',name:'打敗前七位對手',test:()=>UNITS.slice(0,7).every(unitDone)},{id:'boss',icon:'王',name:'打敗黑洞魔王',test:()=>won('boss',3)}];
+function badge(g,on){return `<svg class="badge" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M0 -27 L7 -20 17 -22 19 -12 27 -6 22 3 26 12 17 16 15 26 5 23 -3 28 -10 21 -20 23 -21 13 -28 6 -22 -2 -26 -11 -17 -15 -14 -24 -5 -21Z" fill="${on?'#ffd43b':'#e9ecef'}" stroke="#2b2540" stroke-width="2.4" stroke-linejoin="round"/><circle r="14" fill="${on?'#fff':'#f8f9fa'}" stroke="#2b2540" stroke-width="2"/><text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="${on?'#e8590c':'#adb5bd'}">${on?g:'？'}</text></svg>`}
+function checkMedals(){const got=[];MEDALS.forEach(m=>{if(!S.medals[m.id]&&m.test()){S.medals[m.id]=Date.now();got.push(m)}});if(got.length)save();return got}
+function dexHTML(){const nParts=Object.values(S.owned).flat().length,total=Object.values(PARTS).reduce((a,p)=>a+Object.keys(p.list).length,0);
+ return `<h1>圖鑑</h1><h2 class="st">對手圖鑑</h2><div class="dex">${UNITS.concat([BOSS]).map(U=>{const d=won(U.id,1);return `<div class="dx ${d?'':'unk'}">${d?foeTop(U,'spin slow'):'<div class="pi q">？</div>'}<b>${d?U.foe:'？？？'}</b><small>${U.name}・勝 ${(S.wins[U.id]||[]).filter(Boolean).length} / 3</small></div>`}).join('')}</div>
+ <h2 class="st">零件收集　${nParts} / ${total}</h2><p class="sub">到「陀螺工坊」可以看每個零件怎麼得到。</p>
+ <h2 class="st">徽章</h2><div class="medals">${MEDALS.map(m=>`<div class="md ${S.medals[m.id]?'on':''}">${badge(m.icon,!!S.medals[m.id])}<b>${m.name}</b></div>`).join('')}</div>
+ <p class="sub">一次答對 ${S.st.ok} 題・最多連續答對 ${S.st.best} 題・打贏 ${S.st.battles} 場</p>${parentHTML()}`}
+function parentHTML(){const wl=Object.entries(S.wrong).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ return `<details class="parent nz" ${parentOpen?'open':''}><summary data-act="ptoggle">家長區</summary>
+ <p><b>單元開放</b>：目前開放第 1～7 單元。學校教到第八、九單元後，按下面的按鈕打開。<br><button data-act="u89">${S.unlock89?'關閉第 8、9 單元':'打開第 8、9 單元（30以內的數、時間）'}</button></p>
+ <p><b>計分方式</b>：一次答對會撞擊對手（扣 1 點旋轉力）並得 5 枚金幣；答錯幾次才答對只得 1 枚，而且這題會在同一場「再挑戰」。答錯不會扣自己的旋轉力，沒有時間限制。發射時力量條在 80% 以上，第一次撞擊會變成雙倍。</p>
+ <p><b>常猜錯的題目</b>：${wl.length?wl.map(([p,n])=>`${esc(p)}（${n} 次）`).join('、'):'目前沒有'}</p>
+ <p><b>備份進度</b>：<button data-act="bk">產生備份碼</button>${bkCode?`<textarea id="bkout" readonly>${bkCode}</textarea>`:''}<br>還原：<input id="bkin" placeholder="貼上 ${PFX} 開頭的備份碼"><button data-act="rs">還原</button> ${bkMsg}</p></details>`}
+/* ===== 事件 ===== */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='map'){closeOv();clearInterval(LT);go('map')}
+ else if(a==='work'){go('work')}else if(a==='dex'){go('dex')}
+ else if(a==='close'){closeOv()}
+ else if(a==='col'){S.top[b.dataset.k]=b.dataset.v;save();render()}
+ else if(a==='emb'){S.top.emb=b.dataset.k;save();render()}
+ else if(a==='made'){const v=($('#nm')||{}).value||'';S.name=v.trim()||'閃電星';S.created=true;save();go('map')}
+ else if(a==='rename'){const v=($('#nm2')||{}).value||'';if(v.trim()){S.name=v.trim();save();render()}}
+ else if(a==='pick'){if(b.classList.contains('lock'))return;const id=b.dataset.u;const U=id==='boss'?BOSS:UNITS.find(u=>u.id===id);overlay(pickHTML(U))}
+ else if(a==='fight'){if(b.disabled)return;closeOv();startBattle(b.dataset.u,+b.dataset.b)}
+ else if(a==='launch'){if(!B||B.stage!=='launch')return;clearInterval(LT);B.bonus=B.power>=80?1:0;B.stage='fight';nextQ();render();fx(B.bonus?'超強發射！':'發射！');tone([392,523,784],.09)}
+ else if(a==='ans'){if(!B||B.stage!=='fight'||b.disabled)return;answer(+b.dataset.k,b)}
+ else if(a==='wtab'){workTab=b.dataset.t;render()}
+ else if(a==='equip'){S.top[b.dataset.t]=b.dataset.k;save();tone([784,1046]);render()}
+ else if(a==='buy'){const sh=SHOP.find(x=>x[0]===b.dataset.t&&x[1]===b.dataset.k);if(!sh||S.coins<sh[2])return;S.coins-=sh[2];S.owned[sh[0]].push(sh[1]);S.top[sh[0]]=sh[1];save();tone([523,659,784,1046]);render()}
+ else if(a==='ptoggle'){e.preventDefault();parentOpen=!parentOpen;render()}
+ else if(a==='u89'){S.unlock89=!S.unlock89;save();render()}
+ else if(a==='bk'){bkCode=PFX+btoa(unescape(encodeURIComponent(JSON.stringify(S))));bkMsg='請把上面的備份碼複製起來存好。';render()}
+ else if(a==='rs'){const v=(($('#bkin')||{}).value||'').trim();try{if(!v.startsWith(PFX))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(v.slice(PFX.length)))));S=Object.assign(fresh(),d);save();bkMsg='還原成功！';render()}catch(x){bkMsg='備份碼不正確';render()}}});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value}});
+render();
+
+</script>
+</body>
+</html>
